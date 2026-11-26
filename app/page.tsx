@@ -1,69 +1,205 @@
-import Image from "next/image";
+import { Suspense } from 'react'
+import Link from 'next/link'
+import { connection } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
+import { logout } from './login/actions'
+import ColorPicker from './color-picker'
+import TransactionForm from './components/transaction-form'
+import BudgetSection, { type BudgetCategory } from './components/budget-section'
+import TransactionList, { type DashboardTx } from './components/transaction-list'
+import {
+  CARD_CLASS,
+  idr,
+  isValidMonth,
+  jakartaDateParts,
+  monthLabel,
+  monthRange,
+  shiftMonth,
+} from '@/lib/format'
 
-export default function Home() {
+type Kind = 'income' | 'expense'
+type Slice = { id: number | null; name: string; color: string; total: number }
+type SP = Promise<{ m?: string; t?: string }>
+
+const href = (month: string, tab: string) => `/?m=${month}&t=${tab}`
+
+function Donut({ title, slices, total }: { title: string; slices: Slice[]; total: number }) {
+  if (!slices.length || total <= 0) return null
+
+  const { stops } = slices.reduce<{ acc: number; stops: string[] }>(
+    (state, s) => {
+      const from = state.acc
+      const to = from + (s.total / total) * 100
+      return {
+        acc: to,
+        stops: [...state.stops, `${s.color} ${from}% ${to}%`],
+      }
+    },
+    { acc: 0, stops: [] }
+  )
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <section className={`${CARD_CLASS} p-5`}>
+      <h2 className="font-semibold">{title}</h2>
+      <div className="mt-4 flex items-center gap-5">
+        <div className="relative size-32 shrink-0 rounded-full" style={{ background: `conic-gradient(${stops.join(', ')})` }}>
+          <div className="absolute inset-[22%] grid place-items-center rounded-full bg-white text-center text-[11px] font-semibold leading-tight">
+            {idr(total)}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <ul className="min-w-0 flex-1 space-y-2">
+          {slices.map((s) => (
+            <li key={s.name} className="flex items-center gap-2 text-sm">
+              {s.id ? <ColorPicker id={s.id} color={s.color} /> : <span className="size-5 shrink-0 rounded bg-[#94a3b8]" />}
+              <div className="min-w-0 flex-1">
+                <p className="truncate">{s.name}</p>
+                <p className="text-xs text-ink/60">{idr(s.total)}</p>
+              </div>
+              <span className="text-ink/60">{Math.round((s.total / total) * 100)}%</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+async function Dashboard({ searchParams }: { searchParams: SP }) {
+  await connection()
+  const sp = await searchParams
+  const supabase = await createClient()
+
+  const today = jakartaDateParts()
+  const ym = isValidMonth(sp.m) ? sp.m : today.ym
+  const tab = sp.t === 'income' || sp.t === 'expense' ? sp.t : 'all'
+  const [start, end] = monthRange(ym)
+
+  const [{ data }, { data: catData }] = await Promise.all([
+    supabase
+      .from('transactions')
+      .select('id,type,amount,occurred_on,note,merchant,categories(id,name,color)')
+      .gte('occurred_on', start)
+      .lt('occurred_on', end)
+      .order('occurred_on', { ascending: false })
+      .order('id', { ascending: false }),
+    supabase.from('categories').select('id,name,color,budget,type').order('name'),
+  ])
+
+  const txs = (data ?? []) as unknown as DashboardTx[]
+  const catNames = [...new Set((catData ?? []).map((c) => c.name as string))]
+
+  const sum = (k: Kind) => txs.filter((x) => x.type === k).reduce((a, x) => a + Number(x.amount), 0)
+  const income = sum('income')
+  const expense = sum('expense')
+  const balance = income - expense
+  const flow = income + expense
+  const pctIn = flow ? (income / flow) * 100 : 0
+  const pctOut = flow ? (expense / flow) * 100 : 0
+
+  const slices = (k: Kind) => {
+    const map = new Map<string, Slice>()
+    txs
+      .filter((x) => x.type === k)
+      .forEach((x) => {
+        const key = x.categories ? String(x.categories.id) : 'none'
+        const s = map.get(key) ?? {
+          id: x.categories?.id ?? null,
+          name: x.categories?.name ?? 'Tanpa kategori',
+          color: x.categories?.color ?? '#94a3b8',
+          total: 0,
+        }
+        s.total += Number(x.amount)
+        map.set(key, s)
+      })
+    return [...map.values()].sort((a, b) => b.total - a.total)
+  }
+
+  const expenseSlices = slices('expense')
+  const incomeSlices = slices('income')
+  const spentMap: Record<number, number> = {}
+  expenseSlices.forEach((s) => {
+    if (s.id !== null) spentMap[s.id] = s.total
+  })
+
+  const budgets = ((catData ?? []) as { id: number; name: string; color: string; budget: number | null; type: string }[])
+    .filter((c) => c.type === 'expense')
+    .map<BudgetCategory>((c) => ({
+      id: c.id,
+      name: c.name,
+      color: c.color,
+      budget: c.budget !== null ? Number(c.budget) : null,
+    }))
+
+  const defaultDate = ym === today.ym ? today.ymd : `${ym}-01`
+
+  return (
+    <main className="mx-auto max-w-xl space-y-5 px-4 py-6">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-bold">Keuanganku</h1>
+        <div className="flex items-center gap-2.5">
+          <Link href={`/chat?m=${ym}`} className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-semibold hover:bg-paper">
+            Tanya AI
+          </Link>
+          <Link href="/scan" className="rounded-lg bg-ink px-3 py-1.5 text-sm font-semibold text-white">
+            Scan nota
+          </Link>
+          <form action={logout}>
+            <button className="text-sm text-ink/60 hover:text-ink">Keluar</button>
+          </form>
         </div>
-      </main>
-    </div>
-  );
+      </header>
+
+      <nav className="flex items-center justify-between">
+        <Link href={href(shiftMonth(ym, -1), tab)} aria-label="Bulan sebelumnya" className="rounded-lg px-3 py-1 text-lg hover:bg-white">
+          ‹
+        </Link>
+        <div className="flex items-center gap-2">
+          <h2 className="font-semibold capitalize">{monthLabel(ym)}</h2>
+          {ym !== today.ym && (
+            <Link href={href(today.ym, tab)} className="rounded-full border border-line bg-white px-2 py-0.5 text-xs text-ink/70 hover:bg-paper">
+              Bulan ini
+            </Link>
+          )}
+        </div>
+        <Link href={href(shiftMonth(ym, 1), tab)} aria-label="Bulan berikutnya" className="rounded-lg px-3 py-1 text-lg hover:bg-white">
+          ›
+        </Link>
+      </nav>
+
+      <section className={`${CARD_CLASS} p-5`}>
+        <p className="text-sm text-ink/60">Sisa uang bulan ini</p>
+        <p className={`mt-1 text-3xl font-bold ${balance < 0 ? 'text-keluar' : ''}`}>{idr(balance)}</p>
+        <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-line">
+          <div className="bg-masuk" style={{ width: `${pctIn}%` }} />
+          <div className="bg-keluar" style={{ width: `${pctOut}%` }} />
+        </div>
+        <div className="mt-2 flex justify-between text-sm">
+          <span className="text-masuk">Masuk {idr(income)}</span>
+          <span className="text-keluar">Keluar {idr(expense)}</span>
+        </div>
+      </section>
+
+      <Donut title="Pengeluaran" slices={expenseSlices} total={expense} />
+      <Donut title="Pemasukan" slices={incomeSlices} total={income} />
+
+      <BudgetSection budgets={budgets} spentMap={spentMap} />
+
+      <TransactionForm
+        key={ym}
+        mode="create"
+        catNames={catNames}
+        defaultValues={{ type: 'expense', date: defaultDate }}
+      />
+
+      <TransactionList txs={txs} ym={ym} initialTab={tab} />
+    </main>
+  )
+}
+
+export default function Home({ searchParams }: { searchParams: SP }) {
+  return (
+    <Suspense fallback={<p className="mx-auto max-w-xl p-6 text-sm text-ink/60">Memuat…</p>}>
+      <Dashboard searchParams={searchParams} />
+    </Suspense>
+  )
 }
