@@ -20,7 +20,9 @@ export async function updateSession(request: NextRequest) {
 
   // getClaims() memverifikasi tanda tangan JWT; jangan pakai getSession() di server
   const { data } = await supabase.auth.getClaims()
-  if (!data?.claims && !request.nextUrl.pathname.startsWith('/login')) {
+  const path = request.nextUrl.pathname
+  const isPublicAuthRoute = path.startsWith('/login') || path.startsWith('/auth')
+  if (!data?.claims && !isPublicAuthRoute) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)
