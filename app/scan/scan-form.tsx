@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react'
 import { saveReceipt, scanReceipt, type ActionResult, type ScanResult } from '../actions'
 import { CARD_CLASS, FIELD_CLASS, idr } from '@/lib/format'
+import RupiahInput from '../components/rupiah-input'
 
 // Perkecil foto di browser supaya cepat terkirim dan hemat kuota AI
 async function shrink(file: File): Promise<string> {
@@ -52,13 +53,11 @@ function ScanWorkspace({
         </p>
         <input type="hidden" name="type" value="expense" />
         <input type="hidden" name="merchant" value={d.merchant} />
-        <input
+        <RupiahInput
           name="amount"
-          type="number"
-          min="1"
-          step="any"
           defaultValue={d.total}
-          aria-label="Total transaksi"
+          placeholder="Total transaksi (Rp)"
+          ariaLabel="Total transaksi"
           required
           className={`${FIELD_CLASS} col-span-2`}
         />

@@ -4,6 +4,7 @@ import { useActionState, useState, useTransition } from 'react'
 import { deleteCategory, renameCategory, setBudget, type ActionResult } from '../actions'
 import { CARD_CLASS, FIELD_CLASS, idr } from '@/lib/format'
 import ColorPicker from '../color-picker'
+import RupiahInput from './rupiah-input'
 
 export type BudgetCategory = {
   id: number
@@ -91,14 +92,11 @@ function BudgetRow({ cat, used }: { cat: BudgetCategory; used: number }) {
         <div className="mt-2 space-y-2 rounded-lg border border-line bg-paper/60 p-3">
           <form action={budgetAction} className="flex gap-2">
             <input type="hidden" name="id" value={cat.id} />
-            <input
+            <RupiahInput
               name="budget"
-              type="number"
-              min="1"
-              step="any"
               defaultValue={limit || ''}
-              placeholder="Anggaran per bulan (kosongkan untuk hapus)"
-              aria-label={`Anggaran ${cat.name}`}
+              placeholder="Anggaran per bulan, mis. 1.000.000"
+              ariaLabel={`Anggaran ${cat.name}`}
               className={`${FIELD_CLASS} min-w-0 flex-1 py-1.5`}
             />
             <button

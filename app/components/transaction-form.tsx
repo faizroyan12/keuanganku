@@ -4,6 +4,7 @@ import { useActionState, useRef, useState } from 'react'
 import Link from 'next/link'
 import { addTransaction, updateTransaction, type ActionResult } from '../actions'
 import { CARD_CLASS, FIELD_CLASS } from '@/lib/format'
+import RupiahInput from './rupiah-input'
 
 type Props = {
   mode: 'create' | 'edit'
@@ -78,15 +79,11 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
         </label>
       </div>
 
-      <input
+      <RupiahInput
         name="amount"
-        type="number"
-        min="1"
-        step="any"
-        inputMode="numeric"
-        defaultValue={defaultValues.amount ?? ''}
-        placeholder="Nominal (Rp)"
-        aria-label="Nominal transaksi"
+        defaultValue={defaultValues.amount}
+        placeholder="Nominal (Rp), mis. 25.000"
+        ariaLabel="Nominal transaksi"
         required
         className={`${FIELD_CLASS} col-span-2`}
       />
