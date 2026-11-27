@@ -3,9 +3,9 @@
 @theme {
   --color-ink: #14201f;
   --color-paper: #f3f5f2;
-  --color-line: #dce2dd;
-  --color-masuk: #1c7a4b;
-  --color-keluar: #c0395b;
+  --color-line: #d4dcd6;
+  --color-masuk: #16794b;
+  --color-keluar: #c63659;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -13,6 +13,11 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
+}
+
+button:not(:disabled),
+a {
+  cursor: pointer;
 }
 
 :focus-visible {

@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react'
 import { saveReceipt, scanReceipt, type ActionResult, type ScanResult } from '../actions'
-import { CARD_CLASS, FIELD_CLASS, idr } from '@/lib/format'
+import { BTN_PRIMARY, BTN_SECONDARY, CARD_CLASS, FIELD_CLASS, idr } from '@/lib/format'
 import RupiahInput from '../components/rupiah-input'
 
 // Perkecil foto di browser supaya cepat terkirim dan hemat kuota AI
@@ -47,8 +47,8 @@ function ScanWorkspace({
 
   if (d) {
     return (
-      <form action={saveAction} className={`${CARD_CLASS} grid grid-cols-2 gap-3 p-4`}>
-        <p className="col-span-2 text-sm text-ink/60">
+      <form action={saveAction} className={`${CARD_CLASS} grid grid-cols-2 gap-3 p-5`}>
+        <p className="col-span-2 text-sm text-ink/65">
           Periksa hasil bacaan AI, ubah kalau ada yang keliru, lalu simpan.
         </p>
         <input type="hidden" name="type" value="expense" />
@@ -56,10 +56,11 @@ function ScanWorkspace({
         <RupiahInput
           name="amount"
           defaultValue={d.total}
-          placeholder="Total transaksi (Rp)"
+          placeholder="Total transaksi"
           ariaLabel="Total transaksi"
           required
-          className={`${FIELD_CLASS} col-span-2`}
+          wrapperClassName="col-span-2"
+          className={FIELD_CLASS}
         />
         <input
           name="category"
@@ -93,33 +94,24 @@ function ScanWorkspace({
         />
 
         {d.items.length > 0 && (
-          <ul className="col-span-2 divide-y divide-line rounded-lg border border-line text-sm">
+          <ul className="col-span-2 divide-y divide-line rounded-xl border border-line text-sm">
             {d.items.map((item, idx) => (
-              <li key={idx} className="flex justify-between gap-3 px-3 py-2">
+              <li key={idx} className="flex justify-between gap-3 px-3.5 py-2">
                 <span className="min-w-0 truncate">{item.name}</span>
-                <span className="shrink-0 text-ink/60">{idr(item.price)}</span>
+                <span className="shrink-0 font-medium text-ink/70">{idr(item.price)}</span>
               </li>
             ))}
           </ul>
         )}
 
         {saveState.error && (
-          <p className="col-span-2 rounded-lg bg-keluar/10 p-3 text-sm text-keluar">{saveState.error}</p>
+          <p className="col-span-2 rounded-xl bg-keluar/10 p-3 text-sm font-medium text-keluar">{saveState.error}</p>
         )}
 
-        <button
-          type="submit"
-          disabled={savePending}
-          className="rounded-lg bg-ink py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-        >
+        <button type="submit" disabled={savePending} className={BTN_PRIMARY}>
           {savePending ? 'Menyimpan…' : 'Simpan transaksi'}
         </button>
-        <button
-          type="button"
-          onClick={onReset}
-          disabled={savePending}
-          className="rounded-lg border border-line py-2.5 text-center text-sm font-semibold hover:bg-paper disabled:opacity-50"
-        >
+        <button type="button" onClick={onReset} disabled={savePending} className={BTN_SECONDARY}>
           Scan ulang
         </button>
       </form>
@@ -129,23 +121,24 @@ function ScanWorkspace({
   const error = fileError || scanState.error
   return (
     <form action={scanAction} className="space-y-4">
-      <label className="flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-ink/30 bg-white p-3 text-center text-sm text-ink/60 hover:border-ink/50">
+      <label className="flex min-h-48 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink/25 bg-white p-5 text-center text-sm text-ink/65 shadow-xs transition hover:border-ink/50 hover:bg-paper/40">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt="Foto nota yang dipilih" className="max-h-72 rounded-lg object-contain" />
+          <img src={image} alt="Foto nota yang dipilih" className="max-h-72 rounded-xl object-contain" />
         ) : (
-          'Ketuk untuk memotret atau memilih foto nota'
+          <>
+            <span className="rounded-xl border border-ink/15 bg-paper px-3.5 py-2 text-xs font-semibold text-ink">
+              Pilih / Ambil Foto Nota
+            </span>
+            <span className="text-xs text-ink/50">Format JPG atau PNG</span>
+          </>
         )}
         <input type="file" accept="image/*" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
       </label>
       <input type="hidden" name="image" value={image} />
-      {error && <p className="rounded-lg bg-keluar/10 p-3 text-sm text-keluar">{error}</p>}
-      <button
-        type="submit"
-        disabled={!image || scanPending}
-        className="w-full rounded-lg bg-ink py-2.5 text-sm font-semibold text-white disabled:opacity-40"
-      >
-        {scanPending ? 'Membaca nota dengan Gemini…' : 'Baca nota'}
+      {error && <p className="rounded-xl bg-keluar/10 p-3 text-sm font-medium text-keluar">{error}</p>}
+      <button type="submit" disabled={!image || scanPending} className={`${BTN_PRIMARY} w-full py-3`}>
+        {scanPending ? 'Membaca nota dengan Gemini…' : 'Baca nota sekarang'}
       </button>
     </form>
   )

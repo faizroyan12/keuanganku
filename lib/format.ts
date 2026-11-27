@@ -1,7 +1,18 @@
 export const PALETTE = ['#2f6fed', '#e0457b', '#f0a202', '#1c7a4b', '#8e5de0', '#e8590c', '#0b9fa8', '#7a8b99']
 
-export const CARD_CLASS = 'rounded-xl border border-line bg-white'
-export const FIELD_CLASS = 'rounded-lg border border-line bg-white px-3 py-2 text-sm'
+export const CARD_CLASS = 'rounded-2xl border border-line bg-white shadow-xs'
+export const FIELD_CLASS =
+  'rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm transition-colors placeholder:text-ink/40 focus:border-ink/60 focus:outline-none'
+export const BTN_PRIMARY =
+  'inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-ink/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45'
+export const BTN_SECONDARY =
+  'inline-flex items-center justify-center gap-1.5 rounded-xl border border-ink/20 bg-white px-3.5 py-2 text-sm font-semibold text-ink shadow-2xs transition hover:border-ink/40 hover:bg-paper active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45'
+export const BTN_SMALL =
+  'inline-flex items-center justify-center gap-1 rounded-lg border border-ink/20 bg-white px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-ink/40 hover:bg-paper active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45'
+export const BTN_DANGER_SOFT =
+  'inline-flex items-center justify-center gap-1 rounded-lg border border-keluar/30 bg-keluar/5 px-2.5 py-1 text-xs font-semibold text-keluar transition hover:border-keluar/50 hover:bg-keluar/15 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45'
+export const BTN_DANGER =
+  'inline-flex items-center justify-center gap-1 rounded-lg bg-keluar px-2.5 py-1 text-xs font-semibold text-white shadow-2xs transition hover:bg-keluar/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45'
 
 export const pad2 = (n: number) => String(n).padStart(2, '0')
 

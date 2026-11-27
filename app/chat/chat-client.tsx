@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { CARD_CLASS, FIELD_CLASS, monthLabel } from '@/lib/format'
+import { BTN_PRIMARY, BTN_SECONDARY, CARD_CLASS, FIELD_CLASS, monthLabel } from '@/lib/format'
 
 type Message = {
   role: 'user' | 'ai'
@@ -35,7 +35,6 @@ export default function ChatClient({ activeMonth }: { activeMonth: string }) {
     const query = (textToSend ?? input).trim()
     if (!query || loading) return
 
-    // Kirim riwayat percakapan (tanpa sapaan awal dan tanpa pesan error) agar AI ingat konteks
     const history = messages
       .slice(1)
       .filter((m) => !m.isError)
@@ -76,24 +75,24 @@ export default function ChatClient({ activeMonth }: { activeMonth: string }) {
 
   return (
     <main className="mx-auto flex h-dvh max-w-xl flex-col px-4 py-6">
-      <header className="mb-4 flex items-center justify-between">
+      <header className="mb-4 flex items-center justify-between gap-2">
         <div>
           <h1 className="text-xl font-bold">Tanya AI</h1>
           <p className="text-xs text-ink/60 capitalize">Konteks bulan: {monthLabel(activeMonth)}</p>
         </div>
-        <div className="flex items-center gap-3 text-sm">
+        <div className="flex items-center gap-2">
           {messages.length > 1 && (
             <button
               type="button"
               onClick={() => setMessages([INITIAL_GREETING])}
               disabled={loading}
-              className="text-ink/60 hover:text-ink disabled:opacity-40"
+              className={`${BTN_SECONDARY} px-3 py-1.5 text-xs`}
             >
               Reset
             </button>
           )}
-          <Link href={`/?m=${activeMonth}`} className="text-ink/60 hover:text-ink">
-            Kembali
+          <Link href={`/?m=${activeMonth}`} className={`${BTN_SECONDARY} px-3 py-1.5 text-xs sm:text-sm`}>
+            ← Kembali
           </Link>
         </div>
       </header>
@@ -105,7 +104,7 @@ export default function ChatClient({ activeMonth }: { activeMonth: string }) {
             type="button"
             onClick={() => sendMessage(suggestion)}
             disabled={loading}
-            className="rounded-full border border-line bg-white px-3 py-1 text-xs hover:bg-paper disabled:opacity-50"
+            className="rounded-xl border border-ink/20 bg-white px-3 py-1.5 text-xs font-medium text-ink shadow-2xs transition hover:border-ink/40 hover:bg-paper disabled:opacity-45"
           >
             {suggestion}
           </button>
@@ -116,19 +115,19 @@ export default function ChatClient({ activeMonth }: { activeMonth: string }) {
         {messages.map((msg, idx) => (
           <div
             key={idx}
-            className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${
+            className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
               msg.role === 'user'
-                ? 'ml-auto bg-ink text-white'
+                ? 'ml-auto bg-ink text-white shadow-2xs'
                 : msg.isError
-                  ? 'bg-keluar/10 text-keluar'
-                  : 'bg-paper text-ink'
+                  ? 'border border-keluar/20 bg-keluar/10 text-keluar'
+                  : 'border border-line bg-paper/70 text-ink'
             }`}
           >
             {msg.text}
           </div>
         ))}
         {loading && (
-          <div className="w-fit rounded-xl bg-paper px-3.5 py-2.5 text-sm text-ink/60">
+          <div className="w-fit rounded-2xl border border-line bg-paper/70 px-3.5 py-2.5 text-sm text-ink/60">
             Sedang menganalisis data keuanganmu…
           </div>
         )}
@@ -149,13 +148,9 @@ export default function ChatClient({ activeMonth }: { activeMonth: string }) {
           placeholder="Tanya soal keuanganmu…"
           aria-label="Pertanyaan untuk asisten AI"
           maxLength={1000}
-          className={`${FIELD_CLASS} flex-1 py-2.5`}
+          className={`${FIELD_CLASS} flex-1`}
         />
-        <button
-          type="submit"
-          disabled={loading || !input.trim()}
-          className="rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
-        >
+        <button type="submit" disabled={loading || !input.trim()} className={BTN_PRIMARY}>
           Kirim
         </button>
       </form>

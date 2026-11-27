@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState } from 'react'
 import Link from 'next/link'
 import { addTransaction, updateTransaction, type ActionResult } from '../actions'
-import { CARD_CLASS, FIELD_CLASS } from '@/lib/format'
+import { BTN_PRIMARY, BTN_SECONDARY, CARD_CLASS, FIELD_CLASS } from '@/lib/format'
 import RupiahInput from './rupiah-input'
 
 type Props = {
@@ -45,14 +45,21 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
       ref={formRef}
       action={action}
       onInput={() => savedBanner && setSavedBanner(false)}
-      className={`${CARD_CLASS} grid grid-cols-2 gap-3 p-4`}
+      className={`${CARD_CLASS} grid grid-cols-2 gap-3 p-5`}
     >
+      {mode === 'create' && (
+        <div className="col-span-2 flex items-center justify-between">
+          <h2 className="font-semibold">Catat transaksi baru</h2>
+          <span className="text-xs text-ink/50">Otomatis format ribuan</span>
+        </div>
+      )}
+
       {mode === 'edit' && defaultValues.id && <input type="hidden" name="id" value={defaultValues.id} />}
       {mode === 'edit' && defaultValues.returnMonth && (
         <input type="hidden" name="returnMonth" value={defaultValues.returnMonth} />
       )}
 
-      <div className="col-span-2 grid grid-cols-2 gap-1 rounded-lg bg-paper p-1 text-center text-sm font-medium">
+      <div className="col-span-2 grid grid-cols-2 gap-1.5 rounded-xl border border-line bg-paper p-1 text-center text-sm font-semibold">
         <label>
           <input
             type="radio"
@@ -61,7 +68,7 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
             defaultChecked={defaultValues.type === 'expense'}
             className="peer sr-only"
           />
-          <span className="block cursor-pointer rounded-md py-1.5 peer-checked:bg-white peer-checked:text-keluar peer-checked:shadow-sm peer-focus-visible:outline-2">
+          <span className="block cursor-pointer rounded-lg py-2 text-ink/60 transition peer-checked:bg-keluar peer-checked:text-white peer-checked:shadow-xs peer-focus-visible:outline-2">
             Pengeluaran
           </span>
         </label>
@@ -73,7 +80,7 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
             defaultChecked={defaultValues.type === 'income'}
             className="peer sr-only"
           />
-          <span className="block cursor-pointer rounded-md py-1.5 peer-checked:bg-white peer-checked:text-masuk peer-checked:shadow-sm peer-focus-visible:outline-2">
+          <span className="block cursor-pointer rounded-lg py-2 text-ink/60 transition peer-checked:bg-masuk peer-checked:text-white peer-checked:shadow-xs peer-focus-visible:outline-2">
             Pemasukan
           </span>
         </label>
@@ -82,10 +89,11 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
       <RupiahInput
         name="amount"
         defaultValue={defaultValues.amount}
-        placeholder="Nominal (Rp), mis. 25.000"
+        placeholder="25.000"
         ariaLabel="Nominal transaksi"
         required
-        className={`${FIELD_CLASS} col-span-2`}
+        wrapperClassName="col-span-2"
+        className={FIELD_CLASS}
       />
 
       <input
@@ -133,32 +141,28 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
       />
 
       {state.error && (
-        <p className="col-span-2 rounded-lg bg-keluar/10 px-3 py-2 text-xs text-keluar">{state.error}</p>
+        <p className="col-span-2 rounded-xl bg-keluar/10 px-3.5 py-2.5 text-xs font-medium text-keluar">
+          {state.error}
+        </p>
       )}
       {savedBanner && mode === 'create' && (
-        <p className="col-span-2 rounded-lg bg-masuk/10 px-3 py-2 text-xs text-masuk">Transaksi tersimpan.</p>
+        <p className="col-span-2 rounded-xl bg-masuk/10 px-3.5 py-2.5 text-xs font-medium text-masuk">
+          Transaksi berhasil disimpan.
+        </p>
       )}
 
       {mode === 'edit' ? (
         <>
-          <button
-            type="submit"
-            disabled={pending}
-            className="rounded-lg bg-ink py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-          >
+          <button type="submit" disabled={pending} className={BTN_PRIMARY}>
             {pending ? 'Menyimpan…' : 'Simpan perubahan'}
           </button>
-          <Link href={cancelHref} className="rounded-lg border border-line py-2.5 text-center text-sm font-semibold hover:bg-paper">
+          <Link href={cancelHref} className={BTN_SECONDARY}>
             Batal
           </Link>
         </>
       ) : (
-        <button
-          type="submit"
-          disabled={pending}
-          className="col-span-2 rounded-lg bg-ink py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-        >
-          {pending ? 'Menyimpan…' : 'Simpan transaksi'}
+        <button type="submit" disabled={pending} className={`${BTN_PRIMARY} col-span-2`}>
+          {pending ? 'Menyimpan…' : '+ Simpan transaksi'}
         </button>
       )}
     </form>

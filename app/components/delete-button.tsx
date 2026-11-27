@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { deleteTransaction } from '../actions'
+import { BTN_DANGER, BTN_DANGER_SOFT, BTN_SMALL } from '@/lib/format'
 
 export default function DeleteButton({ id }: { id: number }) {
   const [confirming, setConfirming] = useState(false)
@@ -24,20 +25,10 @@ export default function DeleteButton({ id }: { id: number }) {
   if (confirming) {
     return (
       <span className="flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={handleConfirm}
-          disabled={pending}
-          className="text-xs font-semibold text-keluar hover:underline disabled:opacity-50"
-        >
+        <button type="button" onClick={handleConfirm} disabled={pending} className={BTN_DANGER}>
           {pending ? 'Hapus…' : 'Yakin?'}
         </button>
-        <button
-          type="button"
-          onClick={() => setConfirming(false)}
-          disabled={pending}
-          className="text-xs text-ink/50 hover:text-ink"
-        >
+        <button type="button" onClick={() => setConfirming(false)} disabled={pending} className={BTN_SMALL}>
           Batal
         </button>
       </span>
@@ -47,11 +38,7 @@ export default function DeleteButton({ id }: { id: number }) {
   return (
     <span className="flex items-center gap-1.5">
       {error && <span className="text-[11px] text-keluar">{error}</span>}
-      <button
-        type="button"
-        onClick={() => setConfirming(true)}
-        className="text-xs text-ink/40 hover:text-keluar"
-      >
+      <button type="button" onClick={() => setConfirming(true)} className={BTN_DANGER_SOFT}>
         Hapus
       </button>
     </span>

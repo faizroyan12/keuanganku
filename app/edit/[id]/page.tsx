@@ -1,8 +1,9 @@
 import { connection } from 'next/server'
 import { Suspense } from 'react'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { isValidMonth } from '@/lib/format'
+import { BTN_SECONDARY, isValidMonth } from '@/lib/format'
 import TransactionForm from '../../components/transaction-form'
 
 type Params = Promise<{ id: string }>
@@ -25,14 +26,23 @@ async function EditForm({ params, searchParams }: { params: Params; searchParams
   const catNames = [...new Set((cats ?? []).map((c) => c.name as string))]
   const currentCategory = (tx.categories as unknown as { name: string } | null)?.name ?? ''
   const returnMonth = isValidMonth(sp.m) ? sp.m : tx.occurred_on.slice(0, 7)
+  const backHref = `/?m=${returnMonth}`
 
   return (
     <main className="mx-auto max-w-xl space-y-5 px-4 py-6">
-      <h1 className="text-xl font-bold">Ubah transaksi</h1>
+      <header className="flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-bold">Ubah transaksi</h1>
+          <p className="text-xs text-ink/55">Perbarui detail transaksi yang tersimpan</p>
+        </div>
+        <Link href={backHref} className={`${BTN_SECONDARY} px-3 py-1.5 text-xs sm:text-sm`}>
+          ← Kembali
+        </Link>
+      </header>
       <TransactionForm
         mode="edit"
         catNames={catNames}
-        cancelHref={`/?m=${returnMonth}`}
+        cancelHref={backHref}
         defaultValues={{
           id: tx.id,
           type: tx.type as 'income' | 'expense',

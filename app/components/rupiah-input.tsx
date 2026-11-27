@@ -20,6 +20,7 @@ type Props = {
   ariaLabel?: string
   required?: boolean
   className?: string
+  wrapperClassName?: string
 }
 
 export default function RupiahInput({
@@ -29,6 +30,7 @@ export default function RupiahInput({
   ariaLabel,
   required = false,
   className = '',
+  wrapperClassName = '',
 }: Props) {
   const initialDigits = toDigits(defaultValue)
   const [digits, setDigits] = useState(initialDigits)
@@ -69,8 +71,9 @@ export default function RupiahInput({
   }
 
   return (
-    <>
+    <div className={`relative flex items-center ${wrapperClassName}`}>
       <input type="hidden" name={name} value={digits} />
+      <span className="pointer-events-none absolute left-3.5 text-sm font-semibold text-ink/50">Rp</span>
       <input
         ref={inputRef}
         type="text"
@@ -81,8 +84,8 @@ export default function RupiahInput({
         placeholder={placeholder}
         aria-label={ariaLabel}
         required={required}
-        className={className}
+        className={`w-full pl-10 font-medium ${className}`}
       />
-    </>
+    </div>
   )
 }

@@ -2,7 +2,16 @@
 
 import { useActionState, useState, useTransition } from 'react'
 import { deleteCategory, renameCategory, setBudget, type ActionResult } from '../actions'
-import { CARD_CLASS, FIELD_CLASS, idr } from '@/lib/format'
+import {
+  BTN_DANGER,
+  BTN_DANGER_SOFT,
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  BTN_SMALL,
+  CARD_CLASS,
+  FIELD_CLASS,
+  idr,
+} from '@/lib/format'
 import ColorPicker from '../color-picker'
 import RupiahInput from './rupiah-input'
 
@@ -51,15 +60,15 @@ function BudgetRow({ cat, used }: { cat: BudgetCategory; used: number }) {
   }
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="flex min-w-0 items-center gap-2">
+        <span className="flex min-w-0 items-center gap-2.5">
           <ColorPicker id={cat.id} color={cat.color} />
-          <span className="truncate font-medium">{cat.name}</span>
+          <span className="truncate font-semibold">{cat.name}</span>
         </span>
-        <div className="flex shrink-0 items-center gap-2.5">
-          <span className={over ? 'font-medium text-keluar' : 'text-ink/60'}>
-            {limit ? `${idr(used)} dari ${idr(limit)}` : idr(used)}
+        <div className="flex shrink-0 items-center gap-2">
+          <span className={`text-xs sm:text-sm ${over ? 'font-semibold text-keluar' : 'text-ink/70'}`}>
+            {limit ? `${idr(used)} / ${idr(limit)}` : idr(used)}
           </span>
           <button
             type="button"
@@ -67,7 +76,7 @@ function BudgetRow({ cat, used }: { cat: BudgetCategory; used: number }) {
               setOpen((v) => !v)
               setConfirmDelete(false)
             }}
-            className="text-xs text-ink/50 hover:text-ink"
+            className={open ? `${BTN_PRIMARY} rounded-lg px-2.5 py-1 text-xs` : BTN_SMALL}
           >
             {open ? 'Tutup' : 'Atur'}
           </button>
@@ -75,9 +84,9 @@ function BudgetRow({ cat, used }: { cat: BudgetCategory; used: number }) {
       </div>
 
       {limit > 0 && (
-        <div className="h-1.5 rounded-full bg-line">
+        <div className="h-2 rounded-full bg-paper">
           <div
-            className="h-1.5 rounded-full transition-all"
+            className="h-2 rounded-full transition-all"
             style={{
               width: `${Math.min(100, (used / limit) * 100)}%`,
               background: over ? 'var(--color-keluar)' : cat.color,
@@ -86,28 +95,25 @@ function BudgetRow({ cat, used }: { cat: BudgetCategory; used: number }) {
         </div>
       )}
 
-      {over && <p className="text-xs text-keluar">Lewat {idr(used - limit)} dari anggaran</p>}
+      {over && <p className="text-xs font-medium text-keluar">Lewat {idr(used - limit)} dari anggaran</p>}
 
       {open && (
-        <div className="mt-2 space-y-2 rounded-lg border border-line bg-paper/60 p-3">
+        <div className="mt-2 space-y-2.5 rounded-xl border border-line bg-paper/80 p-3">
           <form action={budgetAction} className="flex gap-2">
             <input type="hidden" name="id" value={cat.id} />
             <RupiahInput
               name="budget"
               defaultValue={limit || ''}
-              placeholder="Anggaran per bulan, mis. 1.000.000"
+              placeholder="1.000.000 (kosongkan untuk hapus)"
               ariaLabel={`Anggaran ${cat.name}`}
-              className={`${FIELD_CLASS} min-w-0 flex-1 py-1.5`}
+              wrapperClassName="min-w-0 flex-1"
+              className={`${FIELD_CLASS} py-2`}
             />
-            <button
-              type="submit"
-              disabled={budgetPending}
-              className="rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
-            >
+            <button type="submit" disabled={budgetPending} className={`${BTN_PRIMARY} px-3.5 py-2 text-xs`}>
               {budgetPending ? 'Simpan…' : 'Simpan'}
             </button>
           </form>
-          {budgetState.error && <p className="text-xs text-keluar">{budgetState.error}</p>}
+          {budgetState.error && <p className="text-xs font-medium text-keluar">{budgetState.error}</p>}
 
           <form action={renameAction} className="flex gap-2">
             <input type="hidden" name="id" value={cat.id} />
@@ -118,49 +124,32 @@ function BudgetRow({ cat, used }: { cat: BudgetCategory; used: number }) {
               aria-label={`Nama kategori ${cat.name}`}
               maxLength={40}
               required
-              className={`${FIELD_CLASS} min-w-0 flex-1 py-1.5`}
+              className={`${FIELD_CLASS} min-w-0 flex-1 py-2`}
             />
-            <button
-              type="submit"
-              disabled={renamePending}
-              className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold hover:bg-paper disabled:opacity-50"
-            >
+            <button type="submit" disabled={renamePending} className={`${BTN_SECONDARY} px-3 py-2 text-xs`}>
               {renamePending ? 'Ubah…' : 'Ubah nama'}
             </button>
           </form>
-          {renameState.error && <p className="text-xs text-keluar">{renameState.error}</p>}
+          {renameState.error && <p className="text-xs font-medium text-keluar">{renameState.error}</p>}
 
-          <div className="flex items-center justify-between pt-1 text-xs">
-            <span className="text-ink/50">Menghapus kategori tidak menghapus transaksinya.</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5 text-xs">
+            <span className="text-ink/55">Menghapus kategori tidak menghapus transaksinya.</span>
             {confirmDelete ? (
-              <span className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleDeleteCategory}
-                  disabled={delPending}
-                  className="font-semibold text-keluar hover:underline disabled:opacity-50"
-                >
+              <span className="flex items-center gap-1.5">
+                <button type="button" onClick={handleDeleteCategory} disabled={delPending} className={BTN_DANGER}>
                   {delPending ? 'Hapus…' : 'Ya, hapus'}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmDelete(false)}
-                  className="text-ink/60 hover:text-ink"
-                >
+                <button type="button" onClick={() => setConfirmDelete(false)} className={BTN_SMALL}>
                   Batal
                 </button>
               </span>
             ) : (
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(true)}
-                className="text-keluar/80 hover:text-keluar"
-              >
+              <button type="button" onClick={() => setConfirmDelete(true)} className={BTN_DANGER_SOFT}>
                 Hapus kategori
               </button>
             )}
           </div>
-          {delError && <p className="text-xs text-keluar">{delError}</p>}
+          {delError && <p className="text-xs font-medium text-keluar">{delError}</p>}
         </div>
       )}
     </div>
@@ -178,7 +167,10 @@ export default function BudgetSection({
 
   return (
     <section className={`${CARD_CLASS} space-y-4 p-5`}>
-      <h2 className="font-semibold">Anggaran &amp; kategori</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="font-semibold">Anggaran &amp; kategori</h2>
+        <span className="text-xs text-ink/50">Klik Atur untuk ubah batas</span>
+      </div>
       <div className="space-y-4">
         {budgets.map((c) => (
           <BudgetRow key={c.id} cat={c} used={spentMap[c.id] ?? 0} />
