@@ -75,3 +75,14 @@ export function idr(n: number) {
     maximumFractionDigits: 0,
   }).format(n)
 }
+
+export function idrCompact(n: number) {
+  const abs = Math.abs(n)
+  const sign = n < 0 ? '−' : ''
+  const fmt = (v: number) =>
+    new Intl.NumberFormat('id-ID', { maximumFractionDigits: v >= 100 ? 0 : 1 }).format(v)
+  if (abs >= 1_000_000_000) return `${sign}Rp${fmt(abs / 1_000_000_000)}M`
+  if (abs >= 1_000_000) return `${sign}Rp${fmt(abs / 1_000_000)}jt`
+  if (abs >= 1_000) return `${sign}Rp${fmt(abs / 1_000)}rb`
+  return `${sign}Rp${abs}`
+}

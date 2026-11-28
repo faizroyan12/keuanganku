@@ -13,6 +13,7 @@ import {
   BTN_SMALL,
   CARD_CLASS,
   idr,
+  idrCompact,
   isValidMonth,
   jakartaDateParts,
   monthLabel,
@@ -43,18 +44,25 @@ function Donut({ title, slices, total, badge }: { title: string; slices: Slice[]
 
   return (
     <section className={`${CARD_CLASS} p-5`}>
-      <div className="flex items-center justify-between">
-        <h2 className="font-bold tracking-tight">{title}</h2>
-        <span className="rounded-full bg-paper px-2.5 py-0.5 text-[11px] font-semibold text-ink/65">{badge}</span>
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h2 className="font-bold tracking-tight">{title}</h2>
+          <p className="mt-0.5 text-sm font-bold text-ink/80">{idr(total)}</p>
+        </div>
+        <span className="shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-[11px] font-semibold text-ink/65">
+          {badge}
+        </span>
       </div>
-      <div className="mt-4 flex items-center gap-5">
+      <div className="mt-4 flex items-center gap-4">
         <div
-          className="relative size-28 shrink-0 rounded-full shadow-inner sm:size-32"
+          className="relative size-28 shrink-0 rounded-full shadow-inner sm:size-30"
           style={{ background: `conic-gradient(${stops.join(', ')})` }}
         >
-          <div className="absolute inset-[24%] flex flex-col items-center justify-center rounded-full bg-white px-1 text-center shadow-xs">
+          <div className="absolute inset-[18%] flex flex-col items-center justify-center overflow-hidden rounded-full bg-white px-2 text-center shadow-xs">
             <span className="text-[9px] font-semibold uppercase tracking-wider text-ink/45">Total</span>
-            <span className="text-[11px] font-bold leading-tight text-ink">{idr(total)}</span>
+            <span className="max-w-full truncate text-xs font-extrabold leading-tight text-ink">
+              {idrCompact(total)}
+            </span>
           </div>
         </div>
         <ul className="min-w-0 flex-1 space-y-2">
