@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { BTN_PRIMARY, BTN_SECONDARY, CARD_CLASS, FIELD_CLASS, monthLabel } from '@/lib/format'
+import { BTN_ACCENT, BTN_SECONDARY, CARD_CLASS, FIELD_CLASS, monthLabel } from '@/lib/format'
 
 type Message = {
   role: 'user' | 'ai'
@@ -74,86 +74,110 @@ export default function ChatClient({ activeMonth }: { activeMonth: string }) {
   }
 
   return (
-    <main className="mx-auto flex h-dvh max-w-xl flex-col px-4 py-6">
-      <header className="mb-4 flex items-center justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-bold">Tanya AI</h1>
-          <p className="text-xs text-ink/60 capitalize">Konteks bulan: {monthLabel(activeMonth)}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          {messages.length > 1 && (
-            <button
-              type="button"
-              onClick={() => setMessages([INITIAL_GREETING])}
-              disabled={loading}
-              className={`${BTN_SECONDARY} px-3 py-1.5 text-xs`}
-            >
-              Reset
-            </button>
-          )}
-          <Link href={`/?m=${activeMonth}`} className={`${BTN_SECONDARY} px-3 py-1.5 text-xs sm:text-sm`}>
-            ← Kembali
-          </Link>
+    <div className="flex h-dvh flex-col">
+      <header className="border-b border-line/80 bg-white/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-[#0f2926] text-white shadow-xs">
+              <svg viewBox="0 0 20 20" fill="currentColor" className="size-4" aria-hidden="true">
+                <path d="M10 2a.75.75 0 0 1 .7.48l1.62 4.2 4.2 1.62a.75.75 0 0 1 0 1.4l-4.2 1.62-1.62 4.2a.75.75 0 0 1-1.4 0l-1.62-4.2-4.2-1.62a.75.75 0 0 1 0-1.4l4.2-1.62 1.62-4.2A.75.75 0 0 1 10 2Z" />
+              </svg>
+            </span>
+            <div>
+              <h1 className="text-base font-bold leading-tight">Asisten Keuangan AI</h1>
+              <p className="text-[11px] font-medium text-ink/55 capitalize">Konteks: {monthLabel(activeMonth)}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            {messages.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setMessages([INITIAL_GREETING])}
+                disabled={loading}
+                className={`${BTN_SECONDARY} px-3 py-1.5 text-xs`}
+              >
+                Reset
+              </button>
+            )}
+            <Link href={`/?m=${activeMonth}`} className={`${BTN_SECONDARY} px-3 py-1.5 text-xs sm:text-sm`}>
+              ← Kembali
+            </Link>
+          </div>
         </div>
       </header>
 
-      <div className="mb-3 flex flex-wrap gap-2">
-        {SUGGESTIONS.map((suggestion) => (
-          <button
-            key={suggestion}
-            type="button"
-            onClick={() => sendMessage(suggestion)}
-            disabled={loading}
-            className="rounded-xl border border-ink/20 bg-white px-3 py-1.5 text-xs font-medium text-ink shadow-2xs transition hover:border-ink/40 hover:bg-paper disabled:opacity-45"
-          >
-            {suggestion}
+      <main className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col px-4 py-4">
+        <div className="mb-3 flex flex-wrap gap-2">
+          {SUGGESTIONS.map((suggestion) => (
+            <button
+              key={suggestion}
+              type="button"
+              onClick={() => sendMessage(suggestion)}
+              disabled={loading}
+              className="rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink/80 shadow-2xs transition hover:border-accent/50 hover:text-accent disabled:opacity-45"
+            >
+              {suggestion}
+            </button>
+          ))}
+        </div>
+
+        <div className={`${CARD_CLASS} flex-1 space-y-3.5 overflow-y-auto p-4`}>
+          {messages.map((msg, idx) => (
+            <div key={idx} className={`flex items-end gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+              {msg.role === 'ai' && (
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent/12 text-xs font-bold text-accent">
+                  AI
+                </span>
+              )}
+              <div
+                className={`max-w-[82%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                  msg.role === 'user'
+                    ? 'rounded-br-md bg-gradient-to-br from-[#13302c] to-[#0e564d] text-white shadow-xs'
+                    : msg.isError
+                      ? 'rounded-bl-md border border-keluar/25 bg-keluar/10 text-keluar'
+                      : 'rounded-bl-md border border-line/80 bg-paper/75 text-ink'
+                }`}
+              >
+                {msg.text}
+              </div>
+            </div>
+          ))}
+          {loading && (
+            <div className="flex items-end gap-2">
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent/12 text-xs font-bold text-accent">
+                AI
+              </span>
+              <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-line/80 bg-paper/75 px-4 py-3">
+                <span className="size-1.5 animate-bounce rounded-full bg-accent [animation-delay:-0.3s]" />
+                <span className="size-1.5 animate-bounce rounded-full bg-accent [animation-delay:-0.15s]" />
+                <span className="size-1.5 animate-bounce rounded-full bg-accent" />
+              </div>
+            </div>
+          )}
+          <div ref={endRef} />
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            sendMessage()
+          }}
+          className="mt-3 flex gap-2"
+        >
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Tanya soal keuanganmu…"
+            aria-label="Pertanyaan untuk asisten AI"
+            maxLength={1000}
+            className={`${FIELD_CLASS} flex-1`}
+          />
+          <button type="submit" disabled={loading || !input.trim()} className={`${BTN_ACCENT} px-5`}>
+            Kirim
           </button>
-        ))}
-      </div>
-
-      <div className={`${CARD_CLASS} flex-1 space-y-3 overflow-y-auto p-4`}>
-        {messages.map((msg, idx) => (
-          <div
-            key={idx}
-            className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
-              msg.role === 'user'
-                ? 'ml-auto bg-ink text-white shadow-2xs'
-                : msg.isError
-                  ? 'border border-keluar/20 bg-keluar/10 text-keluar'
-                  : 'border border-line bg-paper/70 text-ink'
-            }`}
-          >
-            {msg.text}
-          </div>
-        ))}
-        {loading && (
-          <div className="w-fit rounded-2xl border border-line bg-paper/70 px-3.5 py-2.5 text-sm text-ink/60">
-            Sedang menganalisis data keuanganmu…
-          </div>
-        )}
-        <div ref={endRef} />
-      </div>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          sendMessage()
-        }}
-        className="mt-3 flex gap-2"
-      >
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Tanya soal keuanganmu…"
-          aria-label="Pertanyaan untuk asisten AI"
-          maxLength={1000}
-          className={`${FIELD_CLASS} flex-1`}
-        />
-        <button type="submit" disabled={loading || !input.trim()} className={BTN_PRIMARY}>
-          Kirim
-        </button>
-      </form>
-    </main>
+        </form>
+      </main>
+    </div>
   )
 }

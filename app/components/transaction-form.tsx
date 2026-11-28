@@ -6,6 +6,8 @@ import { addTransaction, updateTransaction, type ActionResult } from '../actions
 import { BTN_PRIMARY, BTN_SECONDARY, CARD_CLASS, FIELD_CLASS } from '@/lib/format'
 import RupiahInput from './rupiah-input'
 
+const QUICK_AMOUNTS = [15_000, 25_000, 50_000, 100_000, 500_000]
+
 type Props = {
   mode: 'create' | 'edit'
   catNames: string[]
@@ -24,6 +26,7 @@ type Props = {
 
 export default function TransactionForm({ mode, catNames, defaultValues, cancelHref = '/' }: Props) {
   const formRef = useRef<HTMLFormElement>(null)
+  const catInputRef = useRef<HTMLInputElement>(null)
   const [savedBanner, setSavedBanner] = useState(false)
 
   const [state, action, pending] = useActionState<ActionResult, FormData>(
@@ -40,6 +43,13 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
     {}
   )
 
+  function pickCategory(name: string) {
+    if (catInputRef.current) {
+      catInputRef.current.value = name
+      catInputRef.current.focus()
+    }
+  }
+
   return (
     <form
       ref={formRef}
@@ -49,8 +59,10 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
     >
       {mode === 'create' && (
         <div className="col-span-2 flex items-center justify-between">
-          <h2 className="font-semibold">Catat transaksi baru</h2>
-          <span className="text-xs text-ink/50">Otomatis format ribuan</span>
+          <div>
+            <h2 className="font-bold tracking-tight">Catat transaksi</h2>
+            <p className="text-xs text-ink/50">Ketik nominal atau pilih cepat di bawah</p>
+          </div>
         </div>
       )}
 
@@ -69,7 +81,7 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
             className="peer sr-only"
           />
           <span className="block cursor-pointer rounded-lg py-2 text-ink/60 transition peer-checked:bg-keluar peer-checked:text-white peer-checked:shadow-xs peer-focus-visible:outline-2">
-            Pengeluaran
+            − Pengeluaran
           </span>
         </label>
         <label>
@@ -81,7 +93,7 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
             className="peer sr-only"
           />
           <span className="block cursor-pointer rounded-lg py-2 text-ink/60 transition peer-checked:bg-masuk peer-checked:text-white peer-checked:shadow-xs peer-focus-visible:outline-2">
-            Pemasukan
+            + Pemasukan
           </span>
         </label>
       </div>
@@ -92,11 +104,13 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
         placeholder="25.000"
         ariaLabel="Nominal transaksi"
         required
+        presets={mode === 'create' ? QUICK_AMOUNTS : undefined}
         wrapperClassName="col-span-2"
         className={FIELD_CLASS}
       />
 
       <input
+        ref={catInputRef}
         name="category"
         list="cats"
         defaultValue={defaultValues.category ?? ''}
@@ -120,6 +134,21 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
         className={FIELD_CLASS}
       />
 
+      {mode === 'create' && catNames.length > 0 && (
+        <div className="col-span-2 flex flex-wrap gap-1.5">
+          {catNames.slice(0, 6).map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => pickCategory(c)}
+              className="rounded-lg border border-line bg-paper/70 px-2.5 py-1 text-[11px] font-semibold text-ink/70 transition hover:border-ink/30 hover:bg-white hover:text-ink"
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
+
       {mode === 'edit' && (
         <input
           name="merchant"
@@ -141,13 +170,13 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
       />
 
       {state.error && (
-        <p className="col-span-2 rounded-xl bg-keluar/10 px-3.5 py-2.5 text-xs font-medium text-keluar">
+        <p className="col-span-2 rounded-xl border border-keluar/20 bg-keluar/10 px-3.5 py-2.5 text-xs font-semibold text-keluar">
           {state.error}
         </p>
       )}
       {savedBanner && mode === 'create' && (
-        <p className="col-span-2 rounded-xl bg-masuk/10 px-3.5 py-2.5 text-xs font-medium text-masuk">
-          Transaksi berhasil disimpan.
+        <p className="col-span-2 rounded-xl border border-masuk/20 bg-masuk/10 px-3.5 py-2.5 text-xs font-semibold text-masuk">
+          Transaksi berhasil disimpan!
         </p>
       )}
 
@@ -161,7 +190,7 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
           </Link>
         </>
       ) : (
-        <button type="submit" disabled={pending} className={`${BTN_PRIMARY} col-span-2`}>
+        <button type="submit" disabled={pending} className={`${BTN_PRIMARY} col-span-2 py-3`}>
           {pending ? 'Menyimpan…' : '+ Simpan transaksi'}
         </button>
       )}

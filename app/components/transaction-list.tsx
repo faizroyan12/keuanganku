@@ -92,114 +92,161 @@ export default function TransactionList({
   }
 
   return (
-    <section className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex gap-1.5 text-sm">
+    <section className="space-y-3.5">
+      <div className={`${CARD_CLASS} space-y-3 p-4`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 className="font-bold tracking-tight">Riwayat transaksi</h2>
+            <span className="rounded-full bg-paper px-2 py-0.5 text-[11px] font-semibold text-ink/60">
+              {filtered.length}
+            </span>
+          </div>
+          {txs.length > 0 && (
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={!filtered.length}
+              className={`${BTN_SECONDARY} px-3 py-1.5 text-xs`}
+            >
+              <svg viewBox="0 0 20 20" fill="currentColor" className="size-3.5 text-accent" aria-hidden="true">
+                <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
+                <path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" />
+              </svg>
+              Ekspor CSV
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
           {TABS.map(([k, l]) => (
             <button
               key={k}
               type="button"
               onClick={() => setTab(k)}
-              className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition sm:text-sm ${
+              className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
                 tab === k
                   ? 'border-ink bg-ink text-white shadow-xs'
-                  : 'border-ink/20 bg-white text-ink hover:border-ink/40 hover:bg-paper'
+                  : 'border-line bg-paper/60 text-ink/75 hover:border-ink/30 hover:bg-white hover:text-ink'
               }`}
             >
               {l}
             </button>
           ))}
         </div>
+
         {txs.length > 0 && (
-          <button
-            type="button"
-            onClick={exportCsv}
-            disabled={!filtered.length}
-            className={`${BTN_SECONDARY} px-3 py-1.5 text-xs`}
-          >
-            <svg viewBox="0 0 20 20" fill="currentColor" className="size-3.5" aria-hidden="true">
-              <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
-              <path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" />
-            </svg>
-            Ekspor CSV
-          </button>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="relative">
+              <svg
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink/40"
+                aria-hidden="true"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Cari catatan, toko, kategori…"
+                aria-label="Cari transaksi"
+                className={`${FIELD_CLASS} w-full pl-9`}
+              />
+            </div>
+            <select
+              value={catFilter}
+              onChange={(e) => setCatFilter(e.target.value)}
+              aria-label="Filter kategori"
+              className={FIELD_CLASS}
+            >
+              <option value="all">Semua kategori</option>
+              {catOptions.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
         )}
       </div>
 
-      {txs.length > 0 && (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari catatan, toko, atau kategori…"
-            aria-label="Cari transaksi"
-            className={FIELD_CLASS}
-          />
-          <select
-            value={catFilter}
-            onChange={(e) => setCatFilter(e.target.value)}
-            aria-label="Filter kategori"
-            className={FIELD_CLASS}
-          >
-            <option value="all">Semua kategori</option>
-            {catOptions.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
       {days.length === 0 && (
-        <div className={`${CARD_CLASS} py-10 text-center text-sm text-ink/60`}>
-          {txs.length === 0
-            ? 'Belum ada transaksi di bulan ini. Isi formulir di atas untuk mencatat yang pertama.'
-            : 'Tidak ada transaksi yang cocok dengan filter saat ini.'}
+        <div className={`${CARD_CLASS} flex flex-col items-center justify-center gap-2 px-6 py-12 text-center`}>
+          <span className="grid size-12 place-items-center rounded-2xl bg-paper text-ink/40">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-6" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z" />
+            </svg>
+          </span>
+          <p className="text-sm font-semibold text-ink/75">
+            {txs.length === 0 ? 'Belum ada transaksi di bulan ini' : 'Tidak ada transaksi yang cocok'}
+          </p>
+          <p className="max-w-xs text-xs text-ink/50">
+            {txs.length === 0
+              ? 'Isi formulir Catat transaksi atau pakai Scan nota untuk mulai mencatat.'
+              : 'Coba ubah kata kunci pencarian atau pilih filter kategori lainnya.'}
+          </p>
         </div>
       )}
 
-      {days.map(([d, items]) => (
-        <div key={d} className={`${CARD_CLASS} overflow-hidden`}>
-          <p className="border-b border-line bg-paper/50 px-4 py-2 text-xs font-semibold text-ink/65">{dayLabel(d)}</p>
-          <ul className="divide-y divide-line">
-            {items.map((t) => {
-              const subtitle =
-                t.merchant && t.note && t.merchant !== t.note
-                  ? `${t.merchant} · ${t.note}`
-                  : t.note || t.merchant
-              return (
-                <li
-                  key={t.id}
-                  className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-3.5 transition-colors hover:bg-paper/35"
-                >
-                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                    <span
-                      className="size-3 shrink-0 rounded-full"
-                      style={{ background: t.categories?.color ?? '#94a3b8' }}
-                    />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">{t.categories?.name ?? 'Tanpa kategori'}</p>
-                      {subtitle && <p className="truncate text-xs text-ink/60">{subtitle}</p>}
+      {days.map(([d, items]) => {
+        const dayNet = items.reduce((acc, t) => acc + (t.type === 'income' ? Number(t.amount) : -Number(t.amount)), 0)
+        return (
+          <div key={d} className={`${CARD_CLASS} overflow-hidden`}>
+            <div className="flex items-center justify-between gap-2 border-b border-line/80 bg-paper/55 px-4 py-2.5 text-xs">
+              <span className="font-semibold text-ink/70 capitalize">{dayLabel(d)}</span>
+              <span className={`font-bold ${dayNet >= 0 ? 'text-masuk' : 'text-keluar'}`}>
+                {dayNet >= 0 ? '+' : '−'}
+                {idr(Math.abs(dayNet))}
+              </span>
+            </div>
+            <ul className="divide-y divide-line/70">
+              {items.map((t) => {
+                const catName = t.categories?.name ?? 'Tanpa kategori'
+                const color = t.categories?.color ?? '#94a3b8'
+                const subtitle =
+                  t.merchant && t.note && t.merchant !== t.note
+                    ? `${t.merchant} · ${t.note}`
+                    : t.note || t.merchant
+                return (
+                  <li
+                    key={t.id}
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-paper/35"
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <span
+                        className="grid size-9 shrink-0 place-items-center rounded-xl text-xs font-bold text-white shadow-2xs"
+                        style={{ background: color }}
+                        aria-hidden="true"
+                      >
+                        {catName.slice(0, 1).toUpperCase()}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold">{catName}</p>
+                        {subtitle && <p className="truncate text-xs text-ink/55">{subtitle}</p>}
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className={`text-sm font-bold ${t.type === 'income' ? 'text-masuk' : 'text-keluar'}`}>
-                      {t.type === 'income' ? '+' : '−'}
-                      {idr(Number(t.amount))}
-                    </span>
-                    <Link href={`/edit/${t.id}?m=${ym}`} className={BTN_SMALL}>
-                      Ubah
-                    </Link>
-                    <DeleteButton id={t.id} />
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      ))}
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className={`text-sm font-bold ${t.type === 'income' ? 'text-masuk' : 'text-keluar'}`}>
+                        {t.type === 'income' ? '+' : '−'}
+                        {idr(Number(t.amount))}
+                      </span>
+                      <Link href={`/edit/${t.id}?m=${ym}`} className={BTN_SMALL}>
+                        Ubah
+                      </Link>
+                      <DeleteButton id={t.id} />
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        )
+      })}
     </section>
   )
 }

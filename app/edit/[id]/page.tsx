@@ -29,32 +29,37 @@ async function EditForm({ params, searchParams }: { params: Params; searchParams
   const backHref = `/?m=${returnMonth}`
 
   return (
-    <main className="mx-auto max-w-xl space-y-5 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold">Ubah transaksi</h1>
-          <p className="text-xs text-ink/55">Perbarui detail transaksi yang tersimpan</p>
+    <div className="min-h-dvh pb-10">
+      <header className="sticky top-0 z-20 border-b border-line/80 bg-white/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-4 py-3">
+          <div>
+            <h1 className="text-base font-bold leading-tight">Ubah transaksi</h1>
+            <p className="text-[11px] text-ink/55">Perbarui detail transaksi yang tersimpan</p>
+          </div>
+          <Link href={backHref} className={`${BTN_SECONDARY} px-3 py-1.5 text-xs sm:text-sm`}>
+            ← Kembali
+          </Link>
         </div>
-        <Link href={backHref} className={`${BTN_SECONDARY} px-3 py-1.5 text-xs sm:text-sm`}>
-          ← Kembali
-        </Link>
       </header>
-      <TransactionForm
-        mode="edit"
-        catNames={catNames}
-        cancelHref={backHref}
-        defaultValues={{
-          id: tx.id,
-          type: tx.type as 'income' | 'expense',
-          amount: Number(tx.amount),
-          category: currentCategory,
-          date: tx.occurred_on,
-          note: tx.note ?? '',
-          merchant: tx.merchant ?? '',
-          returnMonth,
-        }}
-      />
-    </main>
+
+      <main className="mx-auto max-w-xl px-4 pt-6">
+        <TransactionForm
+          mode="edit"
+          catNames={catNames}
+          cancelHref={backHref}
+          defaultValues={{
+            id: tx.id,
+            type: tx.type as 'income' | 'expense',
+            amount: Number(tx.amount),
+            category: currentCategory,
+            date: tx.occurred_on,
+            note: tx.note ?? '',
+            merchant: tx.merchant ?? '',
+            returnMonth,
+          }}
+        />
+      </main>
+    </div>
   )
 }
 

@@ -1,18 +1,21 @@
 export const PALETTE = ['#2f6fed', '#e0457b', '#f0a202', '#1c7a4b', '#8e5de0', '#e8590c', '#0b9fa8', '#7a8b99']
 
-export const CARD_CLASS = 'rounded-2xl border border-line bg-white shadow-xs'
+export const CARD_CLASS =
+  'rounded-2xl border border-line/90 bg-white/95 shadow-[0_2px_12px_-4px_rgba(15,29,27,0.06)] backdrop-blur-xs'
 export const FIELD_CLASS =
-  'rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm transition-colors placeholder:text-ink/40 focus:border-ink/60 focus:outline-none'
+  'rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm transition-all placeholder:text-ink/40 focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-none'
 export const BTN_PRIMARY =
-  'inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-ink/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45'
+  'inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#13302c] to-[#0c211e] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45'
+export const BTN_ACCENT =
+  'inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-teal-600 to-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45'
 export const BTN_SECONDARY =
-  'inline-flex items-center justify-center gap-1.5 rounded-xl border border-ink/20 bg-white px-3.5 py-2 text-sm font-semibold text-ink shadow-2xs transition hover:border-ink/40 hover:bg-paper active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-45'
+  'inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-2 text-sm font-semibold text-ink shadow-2xs transition-all hover:border-ink/30 hover:bg-paper/80 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45'
 export const BTN_SMALL =
-  'inline-flex items-center justify-center gap-1 rounded-lg border border-ink/20 bg-white px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-ink/40 hover:bg-paper active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45'
+  'inline-flex items-center justify-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-semibold text-ink transition-all hover:border-ink/35 hover:bg-paper active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45'
 export const BTN_DANGER_SOFT =
-  'inline-flex items-center justify-center gap-1 rounded-lg border border-keluar/30 bg-keluar/5 px-2.5 py-1 text-xs font-semibold text-keluar transition hover:border-keluar/50 hover:bg-keluar/15 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45'
+  'inline-flex items-center justify-center gap-1 rounded-lg border border-keluar/25 bg-keluar/5 px-2.5 py-1 text-xs font-semibold text-keluar transition-all hover:border-keluar/45 hover:bg-keluar/12 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45'
 export const BTN_DANGER =
-  'inline-flex items-center justify-center gap-1 rounded-lg bg-keluar px-2.5 py-1 text-xs font-semibold text-white shadow-2xs transition hover:bg-keluar/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45'
+  'inline-flex items-center justify-center gap-1 rounded-lg bg-keluar px-2.5 py-1 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-keluar/90 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45'
 
 export const pad2 = (n: number) => String(n).padStart(2, '0')
 

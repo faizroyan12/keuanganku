@@ -47,6 +47,7 @@ function BudgetRow({ cat, used }: { cat: BudgetCategory; used: number }) {
   )
 
   const limit = cat.budget ? Number(cat.budget) : 0
+  const pct = limit > 0 ? Math.round((used / limit) * 100) : 0
   const over = limit > 0 && used > limit
 
   function handleDeleteCategory() {
@@ -60,14 +61,23 @@ function BudgetRow({ cat, used }: { cat: BudgetCategory; used: number }) {
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 rounded-xl border border-line/70 bg-paper/35 p-3">
       <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="flex min-w-0 items-center gap-2.5">
+        <span className="flex min-w-0 items-center gap-2">
           <ColorPicker id={cat.id} color={cat.color} />
           <span className="truncate font-semibold">{cat.name}</span>
+          {limit > 0 && (
+            <span
+              className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                over ? 'bg-keluar/15 text-keluar' : 'bg-white text-ink/65'
+              }`}
+            >
+              {pct}%
+            </span>
+          )}
         </span>
         <div className="flex shrink-0 items-center gap-2">
-          <span className={`text-xs sm:text-sm ${over ? 'font-semibold text-keluar' : 'text-ink/70'}`}>
+          <span className={`text-xs ${over ? 'font-bold text-keluar' : 'font-medium text-ink/70'}`}>
             {limit ? `${idr(used)} / ${idr(limit)}` : idr(used)}
           </span>
           <button
@@ -84,9 +94,9 @@ function BudgetRow({ cat, used }: { cat: BudgetCategory; used: number }) {
       </div>
 
       {limit > 0 && (
-        <div className="h-2 rounded-full bg-paper">
+        <div className="h-2 overflow-hidden rounded-full bg-white">
           <div
-            className="h-2 rounded-full transition-all"
+            className="h-2 rounded-full transition-all duration-300"
             style={{
               width: `${Math.min(100, (used / limit) * 100)}%`,
               background: over ? 'var(--color-keluar)' : cat.color,
@@ -95,16 +105,16 @@ function BudgetRow({ cat, used }: { cat: BudgetCategory; used: number }) {
         </div>
       )}
 
-      {over && <p className="text-xs font-medium text-keluar">Lewat {idr(used - limit)} dari anggaran</p>}
+      {over && <p className="text-xs font-semibold text-keluar">Lewat {idr(used - limit)} dari anggaran</p>}
 
       {open && (
-        <div className="mt-2 space-y-2.5 rounded-xl border border-line bg-paper/80 p-3">
+        <div className="mt-2 space-y-2.5 rounded-xl border border-line bg-white p-3">
           <form action={budgetAction} className="flex gap-2">
             <input type="hidden" name="id" value={cat.id} />
             <RupiahInput
               name="budget"
               defaultValue={limit || ''}
-              placeholder="1.000.000 (kosongkan untuk hapus)"
+              placeholder="1.000.000"
               ariaLabel={`Anggaran ${cat.name}`}
               wrapperClassName="min-w-0 flex-1"
               className={`${FIELD_CLASS} py-2`}
@@ -133,7 +143,7 @@ function BudgetRow({ cat, used }: { cat: BudgetCategory; used: number }) {
           {renameState.error && <p className="text-xs font-medium text-keluar">{renameState.error}</p>}
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5 text-xs">
-            <span className="text-ink/55">Menghapus kategori tidak menghapus transaksinya.</span>
+            <span className="text-ink/55">Transaksi tetap aman jika kategori dihapus.</span>
             {confirmDelete ? (
               <span className="flex items-center gap-1.5">
                 <button type="button" onClick={handleDeleteCategory} disabled={delPending} className={BTN_DANGER}>
@@ -166,12 +176,17 @@ export default function BudgetSection({
   if (!budgets.length) return null
 
   return (
-    <section className={`${CARD_CLASS} space-y-4 p-5`}>
+    <section className={`${CARD_CLASS} space-y-3.5 p-5`}>
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold">Anggaran &amp; kategori</h2>
-        <span className="text-xs text-ink/50">Klik Atur untuk ubah batas</span>
+        <div>
+          <h2 className="font-bold tracking-tight">Anggaran &amp; kategori</h2>
+          <p className="text-xs text-ink/50">Pantau batas belanja bulananmu</p>
+        </div>
+        <span className="rounded-full bg-paper px-2.5 py-0.5 text-[11px] font-semibold text-ink/65">
+          {budgets.length} kategori
+        </span>
       </div>
-      <div className="space-y-4">
+      <div className="space-y-2.5">
         {budgets.map((c) => (
           <BudgetRow key={c.id} cat={c} used={spentMap[c.id] ?? 0} />
         ))}

@@ -15,19 +15,31 @@ async function Content() {
 
 export default function ScanPage() {
   return (
-    <main className="mx-auto max-w-xl space-y-5 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold">Scan nota</h1>
-          <p className="text-xs text-ink/55">Foto struk belanja untuk isi transaksi otomatis</p>
+    <div className="min-h-dvh pb-10">
+      <header className="sticky top-0 z-20 border-b border-line/80 bg-white/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-[#0f2926] text-white shadow-xs">
+              <svg viewBox="0 0 20 20" fill="currentColor" className="size-4" aria-hidden="true">
+                <path d="M5.5 3A2.5 2.5 0 0 0 3 5.5v1a.75.75 0 0 0 1.5 0v-1a1 1 0 0 1 1-1h1a.75.75 0 0 0 0-1.5h-1Zm8 0a.75.75 0 0 0 0 1.5h1a1 1 0 0 1 1 1v1a.75.75 0 0 0 1.5 0v-1A2.5 2.5 0 0 0 14.5 3h-1ZM4.5 13.5a.75.75 0 0 0-1.5 0v1A2.5 2.5 0 0 0 5.5 17h1a.75.75 0 0 0 0-1.5h-1a1 1 0 0 1-1-1v-1Zm12.5 0a.75.75 0 0 0-1.5 0v1a1 1 0 0 1-1 1h-1a.75.75 0 0 0 0 1.5h1a2.5 2.5 0 0 0 2.5-2.5v-1ZM4.75 9.25a.75.75 0 0 0 0 1.5h10.5a.75.75 0 0 0 0-1.5H4.75Z" />
+              </svg>
+            </span>
+            <div>
+              <h1 className="text-base font-bold leading-tight">Scan nota AI</h1>
+              <p className="text-[11px] text-ink/55">Ekstrak total &amp; rincian belanja otomatis</p>
+            </div>
+          </div>
+          <Link href="/" className={`${BTN_SECONDARY} px-3 py-1.5 text-xs sm:text-sm`}>
+            ← Kembali
+          </Link>
         </div>
-        <Link href="/" className={`${BTN_SECONDARY} px-3 py-1.5 text-xs sm:text-sm`}>
-          ← Kembali
-        </Link>
       </header>
-      <Suspense fallback={<p className="text-sm text-ink/60">Memuat…</p>}>
-        <Content />
-      </Suspense>
-    </main>
+
+      <main className="mx-auto max-w-xl space-y-5 px-4 pt-6">
+        <Suspense fallback={<p className="text-sm text-ink/60">Memuat…</p>}>
+          <Content />
+        </Suspense>
+      </main>
+    </div>
   )
 }

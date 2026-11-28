@@ -21,6 +21,7 @@ type Props = {
   required?: boolean
   className?: string
   wrapperClassName?: string
+  presets?: number[]
 }
 
 export default function RupiahInput({
@@ -31,6 +32,7 @@ export default function RupiahInput({
   required = false,
   className = '',
   wrapperClassName = '',
+  presets,
 }: Props) {
   const initialDigits = toDigits(defaultValue)
   const [digits, setDigits] = useState(initialDigits)
@@ -71,21 +73,44 @@ export default function RupiahInput({
   }
 
   return (
-    <div className={`relative flex items-center ${wrapperClassName}`}>
-      <input type="hidden" name={name} value={digits} />
-      <span className="pointer-events-none absolute left-3.5 text-sm font-semibold text-ink/50">Rp</span>
-      <input
-        ref={inputRef}
-        type="text"
-        inputMode="numeric"
-        autoComplete="off"
-        value={formatThousands(digits)}
-        onChange={handleChange}
-        placeholder={placeholder}
-        aria-label={ariaLabel}
-        required={required}
-        className={`w-full pl-10 font-medium ${className}`}
-      />
+    <div className={wrapperClassName}>
+      <div className="relative flex items-center">
+        <input type="hidden" name={name} value={digits} />
+        <span className="pointer-events-none absolute left-3.5 text-sm font-bold text-ink/45">Rp</span>
+        <input
+          ref={inputRef}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          value={formatThousands(digits)}
+          onChange={handleChange}
+          placeholder={placeholder}
+          aria-label={ariaLabel}
+          required={required}
+          className={`w-full pl-10 font-semibold tracking-tight ${className}`}
+        />
+      </div>
+      {presets && presets.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {presets.map((p) => {
+            const active = digits === String(p)
+            return (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setDigits(String(p))}
+                className={`rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
+                  active
+                    ? 'border-accent bg-accent/10 text-accent'
+                    : 'border-line bg-paper/70 text-ink/70 hover:border-ink/30 hover:bg-white hover:text-ink'
+                }`}
+              >
+                {p >= 1_000_000 ? `${p / 1_000_000}jt` : `${p / 1_000}rb`}
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }
