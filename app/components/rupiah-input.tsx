@@ -99,10 +99,10 @@ export default function RupiahInput({
                 key={p}
                 type="button"
                 onClick={() => setDigits(String(p))}
-                className={`rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
+                className={`rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors ${
                   active
                     ? 'border-accent bg-accent/10 text-accent'
-                    : 'border-line bg-paper/70 text-ink/70 hover:border-ink/30 hover:bg-white hover:text-ink'
+                    : 'border-line bg-white text-ink/70 hover:border-ink/30 hover:bg-paper hover:text-ink'
                 }`}
               >
                 {p >= 1_000_000 ? `${p / 1_000_000}jt` : `${p / 1_000}rb`}

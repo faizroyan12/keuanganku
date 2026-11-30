@@ -61,7 +61,7 @@ function BudgetRow({ cat, used }: { cat: BudgetCategory; used: number }) {
   }
 
   return (
-    <div className="space-y-2 rounded-xl border border-line/70 bg-paper/35 p-3">
+    <div className="space-y-2 rounded-md border border-line bg-paper/40 p-3">
       <div className="flex items-center justify-between gap-2 text-sm">
         <span className="flex min-w-0 items-center gap-2">
           <ColorPicker id={cat.id} color={cat.color} />
@@ -94,9 +94,9 @@ function BudgetRow({ cat, used }: { cat: BudgetCategory; used: number }) {
       </div>
 
       {limit > 0 && (
-        <div className="h-2 overflow-hidden rounded-full bg-white">
+        <div className="h-1.5 overflow-hidden rounded-full bg-line/60">
           <div
-            className="h-2 rounded-full transition-all duration-300"
+            className="h-1.5 rounded-full"
             style={{
               width: `${Math.min(100, (used / limit) * 100)}%`,
               background: over ? 'var(--color-keluar)' : cat.color,
@@ -108,7 +108,7 @@ function BudgetRow({ cat, used }: { cat: BudgetCategory; used: number }) {
       {over && <p className="text-xs font-semibold text-keluar">Lewat {idr(used - limit)} dari anggaran</p>}
 
       {open && (
-        <div className="mt-2 space-y-2.5 rounded-xl border border-line bg-white p-3">
+        <div className="mt-2 space-y-2.5 rounded-md border border-line bg-white p-3">
           <form action={budgetAction} className="flex gap-2">
             <input type="hidden" name="id" value={cat.id} />
             <RupiahInput

@@ -1,21 +1,21 @@
 export const PALETTE = ['#2f6fed', '#e0457b', '#f0a202', '#1c7a4b', '#8e5de0', '#e8590c', '#0b9fa8', '#7a8b99']
 
 export const CARD_CLASS =
-  'rounded-xl border border-line/60 bg-white shadow-none'
+  'rounded-lg border border-line bg-white'
 export const FIELD_CLASS =
-  'rounded-xl border border-line bg-white px-3.5 py-2 text-sm transition-all placeholder:text-ink/30 focus:border-ink/50 focus:outline-none'
+  'rounded-lg border border-line bg-white px-3 py-2 text-sm transition-colors placeholder:text-ink/35 focus:border-accent focus:outline-none'
 export const BTN_PRIMARY =
-  'inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition-all hover:bg-slate-800 active:scale-[0.98] disabled:opacity-40'
+  'inline-flex items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-ink/90 disabled:opacity-40'
 export const BTN_ACCENT =
-  'inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-bold text-white transition-all hover:bg-teal-700 active:scale-[0.98] disabled:opacity-40'
+  'inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90 disabled:opacity-40'
 export const BTN_SECONDARY =
-  'inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-2 text-sm font-bold text-ink transition-all hover:bg-paper active:scale-[0.98] disabled:opacity-40'
+  'inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold text-ink transition-colors hover:bg-paper disabled:opacity-40'
 export const BTN_SMALL =
-  'inline-flex items-center justify-center gap-1 rounded-lg border border-line bg-white px-2 py-1 text-[11px] font-bold text-ink transition-all hover:bg-paper active:scale-[0.97] disabled:opacity-40'
+  'inline-flex items-center justify-center gap-1 rounded-md border border-line bg-white px-2 py-1 text-[11px] font-semibold text-ink transition-colors hover:bg-paper disabled:opacity-40'
 export const BTN_DANGER_SOFT =
-  'inline-flex items-center justify-center gap-1 rounded-lg border border-rose-100 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-600 transition-all hover:bg-rose-100 active:scale-[0.97] disabled:opacity-40'
+  'inline-flex items-center justify-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-semibold text-rose-600 transition-colors hover:bg-rose-100 disabled:opacity-40'
 export const BTN_DANGER =
-  'inline-flex items-center justify-center gap-1 rounded-lg bg-rose-600 px-2 py-1 text-[11px] font-bold text-white transition-all hover:bg-rose-700 active:scale-[0.97] disabled:opacity-40'
+  'inline-flex items-center justify-center gap-1 rounded-md bg-rose-600 px-2 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-40'
 
 export const NUMS = 'tabular-nums tracking-tight'
 

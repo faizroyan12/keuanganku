@@ -6,7 +6,7 @@ export default function Loading() {
       <div className={`${CARD_CLASS} h-14 animate-pulse bg-paper/50`} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-5 lg:col-span-5">
-          <div className="h-48 animate-pulse rounded-3xl bg-teal-900/10" />
+          <div className="h-48 animate-pulse rounded-lg bg-ink/10" />
           <div className={`${CARD_CLASS} h-64 animate-pulse bg-paper/50`} />
         </div>
         <div className="space-y-5 lg:col-span-7">

@@ -80,7 +80,7 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
             defaultChecked={defaultValues.type === 'expense'}
             className="peer sr-only"
           />
-          <span className="block cursor-pointer rounded-md py-2 text-ink/40 transition peer-checked:bg-white peer-checked:text-rose-600 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ink/10">
+          <span className="block cursor-pointer rounded-md py-2 text-ink/40 transition-colors peer-checked:bg-white peer-checked:text-rose-600 peer-focus-visible:ring-2 peer-focus-visible:ring-ink/10">
             − Keluar
           </span>
         </label>
@@ -92,7 +92,7 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
             defaultChecked={defaultValues.type === 'income'}
             className="peer sr-only"
           />
-          <span className="block cursor-pointer rounded-md py-2 text-ink/40 transition peer-checked:bg-white peer-checked:text-teal-600 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ink/10">
+          <span className="block cursor-pointer rounded-md py-2 text-ink/40 transition-colors peer-checked:bg-white peer-checked:text-accent peer-focus-visible:ring-2 peer-focus-visible:ring-ink/10">
             + Masuk
           </span>
         </label>
@@ -141,7 +141,7 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
               key={c}
               type="button"
               onClick={() => pickCategory(c)}
-              className="rounded-lg border border-line bg-paper/70 px-2.5 py-1 text-[11px] font-semibold text-ink/70 transition hover:border-ink/30 hover:bg-white hover:text-ink"
+              className="rounded-md border border-line bg-white px-2.5 py-1 text-[11px] font-semibold text-ink/70 transition-colors hover:border-ink/30 hover:bg-paper hover:text-ink"
             >
               {c}
             </button>
@@ -170,12 +170,12 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
       />
 
       {state.error && (
-        <p className="col-span-2 rounded-xl border border-keluar/20 bg-keluar/10 px-3.5 py-2.5 text-xs font-semibold text-keluar">
+        <p className="col-span-2 rounded-md border border-keluar/20 bg-keluar/10 px-3.5 py-2.5 text-xs font-semibold text-keluar">
           {state.error}
         </p>
       )}
       {savedBanner && mode === 'create' && (
-        <p className="col-span-2 rounded-xl border border-masuk/20 bg-masuk/10 px-3.5 py-2.5 text-xs font-semibold text-masuk">
+        <p className="col-span-2 rounded-md border border-masuk/20 bg-masuk/10 px-3.5 py-2.5 text-xs font-semibold text-masuk">
           Transaksi berhasil disimpan!
         </p>
       )}

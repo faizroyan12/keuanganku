@@ -62,12 +62,12 @@ function Donut({ title, slices, total, badge, isIncome }: { title: string; slice
       
       <div className="mt-6 flex flex-col items-center gap-6">
         <div
-          className="relative size-32 shrink-0 rounded-full shadow-inner sm:size-36"
+          className="relative size-32 shrink-0 rounded-full sm:size-36"
           style={{ background: `conic-gradient(${stops.join(', ')})` }}
         >
-          <div className="absolute inset-[18%] flex flex-col items-center justify-center overflow-hidden rounded-full bg-white px-2 text-center shadow-xs">
+          <div className="absolute inset-[18%] flex flex-col items-center justify-center overflow-hidden rounded-full bg-white px-2 text-center">
             <span className="text-[9px] font-semibold uppercase tracking-wider text-ink/40">Total</span>
-            <span className="max-w-full truncate text-xs font-black leading-tight text-ink">
+            <span className="max-w-full truncate text-xs font-bold leading-tight text-ink">
               {idrCompact(total)}
             </span>
           </div>
@@ -176,11 +176,11 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
   return (
     <div className="min-h-dvh pb-12">
       {/* Header dengan navigasi bulan yang sejajar */}
-      <header className="sticky top-0 z-20 border-b border-line/80 bg-white/85 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-line bg-white">
         <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center justify-between gap-4">
             <Link href="/" className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-[#0f2926] text-white shadow-sm">
+              <span className="grid size-9 place-items-center rounded-lg bg-ink text-white">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M16 12h5" />
@@ -233,24 +233,15 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Kolom Kiri: Saldo, Form Cepat, Anggaran */}
           <div className="space-y-5 lg:col-span-5">
-            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f2926] via-[#133b35] to-[#0e564d] p-6 text-white shadow-lg">
-              <div
-                className="pointer-events-none absolute -top-12 -right-12 size-44 rounded-full bg-teal-400/20 blur-2xl"
-                aria-hidden="true"
-              />
-              <div
-                className="pointer-events-none absolute -bottom-14 -left-10 size-40 rounded-full bg-emerald-400/15 blur-2xl"
-                aria-hidden="true"
-              />
-
-              <div className="relative">
+            <section className="relative overflow-hidden rounded-lg bg-ink p-6 text-white">
+              <div>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-teal-100/75">
+                  <p className="text-xs font-medium uppercase tracking-wider text-white/60">
                     Sisa uang bulan ini
                   </p>
                   {savedPct !== null && (
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                         savedPct >= 0
                           ? 'bg-emerald-400/20 text-emerald-200'
                           : 'bg-rose-400/25 text-rose-200'
@@ -261,29 +252,23 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
                   )}
                 </div>
 
-                <p className={`mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl ${balance < 0 ? 'text-rose-200' : 'text-white'}`}>
+                <p className={`mt-2 text-3xl font-bold tracking-tight sm:text-4xl ${balance < 0 ? 'text-rose-200' : 'text-white'}`}>
                   {idr(balance)}
                 </p>
 
-                <div className="mt-5 flex h-2 overflow-hidden rounded-full bg-white/15">
-                  <div className="bg-emerald-400 transition-all" style={{ width: `${pctIn}%` }} />
-                  <div className="bg-rose-400 transition-all" style={{ width: `${pctOut}%` }} />
+                <div className="mt-5 flex h-1.5 overflow-hidden rounded-full bg-white/15">
+                  <div className="bg-emerald-400" style={{ width: `${pctIn}%` }} />
+                  <div className="bg-rose-400" style={{ width: `${pctOut}%` }} />
                 </div>
 
                 <div className="mt-4 grid grid-cols-2 gap-3">
-                  <div className="rounded-2xl border border-white/10 bg-white/10 p-3 backdrop-blur-xs">
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-200">
-                      <span className="grid size-5 place-items-center rounded-full bg-emerald-400/20 text-[11px]">↑</span>
-                      Pemasukan
-                    </div>
-                    <p className="mt-1 text-base font-bold text-white">{idr(income)}</p>
+                  <div className="rounded-md bg-white/5 p-3">
+                    <div className="text-xs font-medium text-emerald-200">Pemasukan</div>
+                    <p className="mt-1 text-base font-semibold text-white">{idr(income)}</p>
                   </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/10 p-3 backdrop-blur-xs">
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-rose-200">
-                      <span className="grid size-5 place-items-center rounded-full bg-rose-400/20 text-[11px]">↓</span>
-                      Pengeluaran
-                    </div>
-                    <p className="mt-1 text-base font-bold text-white">{idr(expense)}</p>
+                  <div className="rounded-md bg-white/5 p-3">
+                    <div className="text-xs font-medium text-rose-200">Pengeluaran</div>
+                    <p className="mt-1 text-base font-semibold text-white">{idr(expense)}</p>
                   </div>
                 </div>
               </div>

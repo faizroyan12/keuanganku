@@ -123,10 +123,10 @@ export default function TransactionList({
               key={k}
               type="button"
               onClick={() => setTab(k)}
-              className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 tab === k
-                  ? 'border-ink bg-ink text-white shadow-xs'
-                  : 'border-line bg-paper/60 text-ink/75 hover:border-ink/30 hover:bg-white hover:text-ink'
+                  ? 'border-ink bg-ink text-white'
+                  : 'border-line bg-white text-ink/75 hover:border-ink/30 hover:text-ink'
               }`}
             >
               {l}
@@ -177,7 +177,7 @@ export default function TransactionList({
 
       {days.length === 0 && (
         <div className={`${CARD_CLASS} flex flex-col items-center justify-center gap-2 px-6 py-12 text-center`}>
-          <span className="grid size-12 place-items-center rounded-2xl bg-paper text-ink/40">
+          <span className="grid size-12 place-items-center rounded-lg bg-paper text-ink/40">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-6" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z" />
             </svg>
@@ -219,7 +219,7 @@ export default function TransactionList({
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <span
-                        className="grid size-9 shrink-0 place-items-center rounded-xl text-xs font-bold text-white shadow-2xs"
+                        className="grid size-9 shrink-0 place-items-center rounded-md text-xs font-bold text-white"
                         style={{ background: color }}
                         aria-hidden="true"
                       >

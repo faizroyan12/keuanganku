@@ -9,10 +9,10 @@ async function Messages({ searchParams }: { searchParams: SP }) {
   return (
     <>
       {error && (
-        <p className="rounded-xl border border-keluar/25 bg-keluar/10 p-3 text-sm font-medium text-keluar">{error}</p>
+        <p className="rounded-md border border-keluar/25 bg-keluar/10 p-3 text-sm font-medium text-keluar">{error}</p>
       )}
       {message && (
-        <p className="rounded-xl border border-masuk/25 bg-masuk/10 p-3 text-sm font-medium text-masuk">{message}</p>
+        <p className="rounded-md border border-masuk/25 bg-masuk/10 p-3 text-sm font-medium text-masuk">{message}</p>
       )}
     </>
   )
@@ -22,21 +22,17 @@ export default function LoginPage({ searchParams }: { searchParams: SP }) {
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-12">
       <div className={`${CARD_CLASS} w-full max-w-md overflow-hidden`}>
-        <div className="relative overflow-hidden bg-gradient-to-br from-[#0f2926] via-[#133b35] to-[#0e564d] px-6 py-7 text-white">
-          <div
-            className="pointer-events-none absolute -top-10 -right-10 size-36 rounded-full bg-teal-400/20 blur-2xl"
-            aria-hidden="true"
-          />
-          <div className="relative flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-2xl bg-white/15 text-white backdrop-blur-xs">
+        <div className="bg-ink px-6 py-7 text-white">
+          <div className="flex items-center gap-3">
+            <span className="grid size-11 place-items-center rounded-lg bg-white/10 text-white">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-6" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z" />
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 12h5" />
               </svg>
             </span>
             <div>
-              <h1 className="text-xl font-extrabold tracking-tight">Keuanganku</h1>
-              <p className="text-xs text-teal-100/80">Catat arus kas, scan nota, dan tanya AI.</p>
+              <h1 className="text-xl font-bold tracking-tight">Keuanganku</h1>
+              <p className="text-xs text-white/60">Catat arus kas, scan nota, dan tanya AI.</p>
             </div>
           </div>
         </div>

@@ -22,13 +22,13 @@ export default function Error({
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
           </svg>
         </div>
-        <h2 className="text-lg font-bold tracking-tight text-ink">Waduh, ada masalah!</h2>
+        <h2 className="text-lg font-bold tracking-tight text-ink">Terjadi kesalahan</h2>
         <p className="mt-2 text-sm text-ink/60">
-          Terjadi kesalahan saat memuat data. Jangan khawatir, saldo Anda tetap aman.
+          Data gagal dimuat. Saldo dan transaksi Anda tetap aman.
         </p>
         <div className="mt-6">
           <button onClick={() => reset()} className={`${BTN_PRIMARY} w-full py-3`}>
-            Coba Lagi
+            Coba lagi
           </button>
         </div>
       </div>

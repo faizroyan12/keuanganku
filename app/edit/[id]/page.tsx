@@ -30,7 +30,7 @@ async function EditForm({ params, searchParams }: { params: Params; searchParams
 
   return (
     <div className="min-h-dvh pb-10">
-      <header className="sticky top-0 z-20 border-b border-line/80 bg-white/85 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-line bg-white">
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-4 py-3">
           <div>
             <h1 className="text-base font-bold leading-tight">Ubah transaksi</h1>

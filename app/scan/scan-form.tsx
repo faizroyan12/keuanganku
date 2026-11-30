@@ -25,7 +25,7 @@ function StepPill({ step, label, active }: { step: number; label: string; active
     <div className={`flex items-center gap-2 text-xs font-semibold ${active ? 'text-ink' : 'text-ink/45'}`}>
       <span
         className={`grid size-6 place-items-center rounded-full text-[11px] font-bold ${
-          active ? 'bg-accent text-white shadow-xs' : 'bg-line/70 text-ink/60'
+          active ? 'bg-accent text-white' : 'bg-line/70 text-ink/60'
         }`}
       >
         {step}
@@ -99,7 +99,7 @@ function ScanWorkspace({
 
       {d ? (
         <form action={saveAction} className={`${CARD_CLASS} grid grid-cols-2 gap-3 p-5`}>
-          <div className="col-span-2 rounded-xl border border-masuk/20 bg-masuk/10 px-3.5 py-2.5 text-xs font-semibold text-masuk">
+          <div className="col-span-2 rounded-md border border-masuk/20 bg-masuk/10 px-3.5 py-2.5 text-xs font-semibold text-masuk">
             Nota berhasil dibaca! Periksa detail di bawah lalu simpan.
           </div>
           <input type="hidden" name="type" value="expense" />
@@ -145,7 +145,7 @@ function ScanWorkspace({
           />
 
           {d.items.length > 0 && (
-            <div className="col-span-2 overflow-hidden rounded-xl border border-line">
+            <div className="col-span-2 overflow-hidden rounded-md border border-line">
               <p className="border-b border-line bg-paper/60 px-3.5 py-2 text-xs font-semibold text-ink/65">
                 Rincian item ({d.items.length})
               </p>
@@ -161,7 +161,7 @@ function ScanWorkspace({
           )}
 
           {(saveState.error || amountError) && (
-            <p className="col-span-2 rounded-xl bg-keluar/10 p-3 text-sm font-medium text-keluar">
+            <p className="col-span-2 rounded-md bg-keluar/10 p-3 text-sm font-medium text-keluar">
               {amountError || saveState.error}
             </p>
           )}
@@ -175,7 +175,7 @@ function ScanWorkspace({
         </form>
       ) : (
         <form action={scanAction} className="space-y-4">
-          <label className="flex min-h-56 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-ink/20 bg-white/90 p-6 text-center shadow-xs transition hover:border-accent hover:bg-white">
+          <label className="flex min-h-56 cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-ink/20 bg-white p-6 text-center transition-colors hover:border-accent">
             {compressing ? (
               <div className="flex flex-col items-center gap-3">
                 <span className="size-10 animate-spin rounded-full border-4 border-accent border-t-transparent" aria-hidden="true" />
@@ -183,16 +183,16 @@ function ScanWorkspace({
               </div>
             ) : image ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={image} alt="Foto nota yang dipilih" className="max-h-72 rounded-xl object-contain shadow-xs" />
+              <img src={image} alt="Foto nota yang dipilih" className="max-h-72 rounded-md object-contain" />
             ) : (
               <>
-                <span className="grid size-14 place-items-center rounded-2xl bg-accent/10 text-accent">
+                <span className="grid size-14 place-items-center rounded-lg bg-accent/10 text-accent">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="size-7" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" />
                   </svg>
                 </span>
-                <span className="rounded-xl border border-line bg-paper px-4 py-2 text-xs font-bold text-ink">
+                <span className="rounded-md border border-line bg-paper px-4 py-2 text-xs font-semibold text-ink">
                   Pilih / Ambil Foto Nota
                 </span>
                 <span className="text-xs text-ink/50">Mendukung JPG, PNG &amp; WebP</span>
@@ -202,7 +202,7 @@ function ScanWorkspace({
           </label>
           <input type="hidden" name="image" value={image} />
           {(fileError || scanState.error) && (
-            <p className="rounded-xl border border-keluar/20 bg-keluar/10 p-3 text-sm font-medium text-keluar">
+            <p className="rounded-md border border-keluar/20 bg-keluar/10 p-3 text-sm font-medium text-keluar">
               {fileError || scanState.error}
             </p>
           )}
