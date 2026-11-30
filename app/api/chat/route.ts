@@ -70,11 +70,14 @@ async function runTool(supabase: Client, name: string, args: Record<string, unkn
   if (name === 'get_summary' || name === 'get_budgets') {
     if (!isValidMonth(args.month)) return { error: 'month harus berformat YYYY-MM' }
     const [start, end] = monthRange(args.month)
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('transactions')
       .select('type,amount,categories(name)')
       .gte('occurred_on', start)
       .lt('occurred_on', end)
+
+    if (error) return { error: 'Gagal mengambil data transaksi: ' + error.message }
+
     const rows = (data ?? []) as unknown as Row[]
     const expense = group(rows, 'expense')
     if (name === 'get_summary') {
@@ -88,7 +91,13 @@ async function runTool(supabase: Client, name: string, args: Record<string, unkn
         income_by_category: income,
       }
     }
-    const { data: cats } = await supabase.from('categories').select('name,budget').eq('type', 'expense')
+    const { data: cats, error: catError } = await supabase
+      .from('categories')
+      .select('name,budget')
+      .eq('type', 'expense')
+
+    if (catError) return { error: 'Gagal mengambil data anggaran: ' + catError.message }
+
     return {
       month: args.month,
       budgets: ((cats ?? []) as { name: string; budget: number | null }[]).map((c) => ({
@@ -112,7 +121,10 @@ async function runTool(supabase: Client, name: string, args: Record<string, unkn
       .order('id', { ascending: false })
       .limit(300)
     if (args.type === 'income' || args.type === 'expense') q = q.eq('type', args.type)
-    const { data } = await q
+    const { data, error } = await q
+
+    if (error) return { error: 'Gagal mengambil daftar transaksi: ' + error.message }
+
     let rows = (data ?? []) as unknown as Row[]
 
     const cat = typeof args.category === 'string' ? args.category.trim().toLowerCase() : ''
