@@ -243,7 +243,7 @@ Aturan: semua angka dalam rupiah tanpa titik atau koma ribuan (Rp 25.000 menjadi
           thinkingConfig: { thinkingLevel: 'low' },
         },
       },
-      60_000
+      { timeoutMs: 40_000, maxTotalMs: 50_000, attempts: 2 }
     )
   } catch {
     return { error: 'Tidak bisa menghubungi Gemini. Cek koneksi internet lalu coba lagi.' }

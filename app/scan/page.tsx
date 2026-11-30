@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/server'
 import { BTN_SECONDARY, jakartaDateParts } from '@/lib/format'
 import ScanForm from './scan-form'
 
+export const maxDuration = 60
+
 async function Content() {
   await connection()
   const supabase = await createClient()

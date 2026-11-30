@@ -156,6 +156,8 @@ async function runTool(supabase: Client, name: string, args: Record<string, unkn
   return { error: 'tool tidak dikenal' }
 }
 
+export const maxDuration = 60
+
 const clean = (t: string) =>
   t
     .replace(/^\s*\*\s+/gm, '- ')
@@ -207,15 +209,30 @@ ATURAN DATA
     }))
   contents.push({ role: 'user', parts: [{ text: message }] })
 
+  const deadline = Date.now() + 50_000
+
   for (let i = 0; i < 6; i++) {
+    const remaining = deadline - Date.now()
+    if (remaining < 3_000) {
+      return json({ error: 'AI butuh waktu terlalu lama untuk menjawab. Coba lagi.' }, 504)
+    }
+
     let r
     try {
-      r = await callGemini(key, {
-        systemInstruction: { parts: [{ text: system }] },
-        tools: [{ functionDeclarations: DECLS }],
-        contents,
-        generationConfig: { thinkingConfig: { thinkingLevel: 'low' } },
-      })
+      r = await callGemini(
+        key,
+        {
+          systemInstruction: { parts: [{ text: system }] },
+          tools: [{ functionDeclarations: DECLS }],
+          contents,
+          generationConfig: { thinkingConfig: { thinkingLevel: 'low' } },
+        },
+        {
+          timeoutMs: Math.min(20_000, remaining),
+          maxTotalMs: Math.min(25_000, remaining),
+          attempts: 2,
+        }
+      )
     } catch (e) {
       console.error('Gemini fetch error:', e)
       const err = e as Error & { cause?: { code?: string } }
