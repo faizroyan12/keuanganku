@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react'
 import { saveReceipt, scanReceipt, type ActionResult, type ScanResult } from '../actions'
-import { BTN_ACCENT, BTN_PRIMARY, BTN_SECONDARY, CARD_CLASS, FIELD_CLASS, idr } from '@/lib/format'
+import { BTN_ACCENT, BTN_PRIMARY, BTN_SECONDARY, CARD_CLASS, FIELD_CLASS, idr, isValidDate } from '@/lib/format'
 import RupiahInput from '../components/rupiah-input'
 
 // Perkecil foto di browser supaya cepat terkirim dan hemat kuota AI
@@ -45,18 +45,47 @@ function ScanWorkspace({
   onReset: () => void
 }) {
   const [scanState, scanAction, scanPending] = useActionState<ScanResult, FormData>(scanReceipt, {})
-  const [saveState, saveAction, savePending] = useActionState<ActionResult, FormData>(saveReceipt, {})
+  const [amountError, setAmountError] = useState('')
+  const [saveState, saveAction, savePending] = useActionState<ActionResult, FormData>(
+    async (prev, formData) => {
+      setAmountError('')
+      const amount = Number(formData.get('amount'))
+      if (!amount || amount <= 0) {
+        setAmountError('Nominal transaksi harus lebih besar dari 0.')
+        return { error: 'Nominal tidak valid.' }
+      }
+      return saveReceipt(prev, formData)
+    },
+    {}
+  )
   const [image, setImage] = useState('')
   const [fileError, setFileError] = useState('')
+  const [compressing, setCompressing] = useState(false)
   const d = scanState.data
 
   async function pick(file?: File) {
     if (!file) return
     setFileError('')
+    setAmountError('')
+
+    const validTypes = ['image/jpeg', 'image/png', 'image/webp']
+    if (!validTypes.includes(file.type)) {
+      setFileError('Format file tidak didukung. Gunakan JPG, PNG, atau WebP.')
+      return
+    }
+
+    if (file.size > 15 * 1024 * 1024) {
+      setFileError('Ukuran foto terlalu besar (maksimal 15MB).')
+      return
+    }
+
+    setCompressing(true)
     try {
       setImage(await shrink(file))
     } catch {
-      setFileError('Foto tidak bisa dibuka. Coba foto lain (JPG atau PNG).')
+      setFileError('Foto tidak bisa dibuka. Coba foto lain.')
+    } finally {
+      setCompressing(false)
     }
   }
 
@@ -101,7 +130,7 @@ function ScanWorkspace({
           <input
             name="date"
             type="date"
-            defaultValue={d.date || todayYmd}
+            defaultValue={isValidDate(d.date) ? d.date : todayYmd}
             aria-label="Tanggal transaksi"
             required
             className={FIELD_CLASS}
@@ -131,8 +160,10 @@ function ScanWorkspace({
             </div>
           )}
 
-          {saveState.error && (
-            <p className="col-span-2 rounded-xl bg-keluar/10 p-3 text-sm font-medium text-keluar">{saveState.error}</p>
+          {(saveState.error || amountError) && (
+            <p className="col-span-2 rounded-xl bg-keluar/10 p-3 text-sm font-medium text-keluar">
+              {amountError || saveState.error}
+            </p>
           )}
 
           <button type="submit" disabled={savePending} className={BTN_PRIMARY}>
@@ -145,7 +176,12 @@ function ScanWorkspace({
       ) : (
         <form action={scanAction} className="space-y-4">
           <label className="flex min-h-56 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-ink/20 bg-white/90 p-6 text-center shadow-xs transition hover:border-accent hover:bg-white">
-            {image ? (
+            {compressing ? (
+              <div className="flex flex-col items-center gap-3">
+                <span className="size-10 animate-spin rounded-full border-4 border-accent border-t-transparent" aria-hidden="true" />
+                <span className="text-xs font-semibold text-ink/60">Memproses gambar...</span>
+              </div>
+            ) : image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={image} alt="Foto nota yang dipilih" className="max-h-72 rounded-xl object-contain shadow-xs" />
             ) : (
@@ -159,7 +195,7 @@ function ScanWorkspace({
                 <span className="rounded-xl border border-line bg-paper px-4 py-2 text-xs font-bold text-ink">
                   Pilih / Ambil Foto Nota
                 </span>
-                <span className="text-xs text-ink/50">Mendukung JPG &amp; PNG, otomatis dikompresi</span>
+                <span className="text-xs text-ink/50">Mendukung JPG, PNG &amp; WebP</span>
               </>
             )}
             <input type="file" accept="image/*" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
@@ -170,7 +206,7 @@ function ScanWorkspace({
               {fileError || scanState.error}
             </p>
           )}
-          <button type="submit" disabled={!image || scanPending} className={`${BTN_ACCENT} w-full py-3`}>
+          <button type="submit" disabled={!image || scanPending || compressing} className={`${BTN_ACCENT} w-full py-3`}>
             {scanPending ? 'Membaca nota dengan Gemini…' : 'Baca nota sekarang'}
           </button>
         </form>
