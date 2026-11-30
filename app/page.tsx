@@ -27,10 +27,16 @@ type SP = Promise<{ m?: string; t?: string }>
 
 const href = (month: string, tab: string) => `/?m=${month}&t=${tab}`
 
-function Donut({ title, slices, total, badge }: { title: string; slices: Slice[]; total: number; badge: string }) {
+function Donut({ title, slices, total, badge, isIncome }: { title: string; slices: Slice[]; total: number; badge: string; isIncome?: boolean }) {
   if (!slices.length || total <= 0) return null
 
-  const { stops } = slices.reduce<{ acc: number; stops: string[] }>(
+  // Palette hijau/teal untuk pemasukan agar selaras dengan kartu saldo
+  const incomePalette = ['#0d9488', '#0f766e', '#14b8a6', '#2dd4bf', '#5eead4', '#99f6e4']
+  const processedSlices = isIncome 
+    ? slices.map((s, i) => ({ ...s, color: incomePalette[i % incomePalette.length] }))
+    : slices
+
+  const { stops } = processedSlices.reduce<{ acc: number; stops: string[] }>(
     (state, s) => {
       const from = state.acc
       const to = from + (s.total / total) * 100
@@ -46,40 +52,47 @@ function Donut({ title, slices, total, badge }: { title: string; slices: Slice[]
     <section className={`${CARD_CLASS} p-5`}>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h2 className="font-bold tracking-tight">{title}</h2>
-          <p className="mt-0.5 text-sm font-bold text-ink/80">{idr(total)}</p>
+          <h2 className="font-bold tracking-tight text-sm sm:text-base">{title}</h2>
+          <p className="mt-0.5 text-base font-extrabold text-ink/90">{idr(total)}</p>
         </div>
-        <span className="shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-[11px] font-semibold text-ink/65">
+        <span className="shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-[10px] font-bold text-ink/50 uppercase tracking-tight">
           {badge}
         </span>
       </div>
-      <div className="mt-4 flex items-center gap-4">
+      
+      <div className="mt-6 flex flex-col items-center gap-6">
         <div
-          className="relative size-28 shrink-0 rounded-full shadow-inner sm:size-30"
+          className="relative size-32 shrink-0 rounded-full shadow-inner sm:size-36"
           style={{ background: `conic-gradient(${stops.join(', ')})` }}
         >
           <div className="absolute inset-[18%] flex flex-col items-center justify-center overflow-hidden rounded-full bg-white px-2 text-center shadow-xs">
-            <span className="text-[9px] font-semibold uppercase tracking-wider text-ink/45">Total</span>
-            <span className="max-w-full truncate text-xs font-extrabold leading-tight text-ink">
+            <span className="text-[9px] font-semibold uppercase tracking-wider text-ink/40">Total</span>
+            <span className="max-w-full truncate text-xs font-black leading-tight text-ink">
               {idrCompact(total)}
             </span>
           </div>
         </div>
-        <ul className="min-w-0 flex-1 space-y-2">
-          {slices.map((s) => (
-            <li key={s.name} className="flex items-center gap-2 text-sm">
-              {s.id ? (
-                <ColorPicker id={s.id} color={s.color} />
-              ) : (
-                <span className="size-5 shrink-0 rounded bg-[#94a3b8]" />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold sm:text-sm">{s.name}</p>
-                <p className="text-[11px] text-ink/55">{idr(s.total)}</p>
+        
+        {/* Legenda di bawah grafik dengan grid 1/2 kolom */}
+        <ul className="grid w-full grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          {processedSlices.map((s) => (
+            <li key={s.name} className="flex items-start gap-2.5 text-sm">
+              <div className="mt-1">
+                {s.id ? (
+                  <ColorPicker id={s.id} color={s.color} />
+                ) : (
+                  <span className="size-4 shrink-0 rounded-md bg-[#94a3b8]" />
+                )}
               </div>
-              <span className="rounded-md bg-paper px-1.5 py-0.5 text-[11px] font-bold text-ink/75">
-                {Math.round((s.total / total) * 100)}%
-              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                   <p className="truncate text-xs font-bold text-ink/80">{s.name}</p>
+                   <span className="text-[10px] font-black text-ink/40">
+                    {Math.round((s.total / total) * 100)}%
+                  </span>
+                </div>
+                <p className="text-[11px] font-medium text-ink/50">{idr(s.total)}</p>
+              </div>
             </li>
           ))}
         </ul>
@@ -162,69 +175,61 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
 
   return (
     <div className="min-h-dvh pb-12">
+      {/* Header dengan navigasi bulan yang sejajar */}
       <header className="sticky top-0 z-20 border-b border-line/80 bg-white/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-[#0f2926] text-white shadow-sm">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16 12h5" />
-              </svg>
-            </span>
-            <div>
-              <h1 className="text-base font-bold leading-tight tracking-tight sm:text-lg">Keuanganku</h1>
-              <p className="text-[11px] font-medium text-ink/50">Kelola arus kas pribadi</p>
-            </div>
-          </Link>
+        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex items-center justify-between gap-4">
+            <Link href="/" className="flex items-center gap-2.5">
+              <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-[#0f2926] text-white shadow-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16 12h5" />
+                </svg>
+              </span>
+              <div>
+                <h1 className="text-sm font-bold leading-tight tracking-tight sm:text-base">Keuanganku</h1>
+                <p className="hidden text-[10px] font-medium text-ink/50 min-[400px]:block">Kelola arus kas pribadi</p>
+              </div>
+            </Link>
+            
+            {/* Navigasi bulan Mobile */}
+            <nav className="flex items-center gap-1 sm:hidden">
+              <Link href={href(shiftMonth(ym, -1), tab)} className={`${BTN_SECONDARY} size-8 p-0 text-base`}>‹</Link>
+              <span className="min-w-20 text-center text-xs font-bold capitalize">{monthLabel(ym)}</span>
+              <Link href={href(shiftMonth(ym, 1), tab)} className={`${BTN_SECONDARY} size-8 p-0 text-base`}>›</Link>
+            </nav>
+          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Link href={`/chat?m=${ym}`} className={`${BTN_SECONDARY} px-3 py-2 text-xs sm:text-sm`}>
-              <svg viewBox="0 0 20 20" fill="currentColor" className="size-4 text-accent" aria-hidden="true">
-                <path d="M10 2a.75.75 0 0 1 .7.48l1.62 4.2 4.2 1.62a.75.75 0 0 1 0 1.4l-4.2 1.62-1.62 4.2a.75.75 0 0 1-1.4 0l-1.62-4.2-4.2-1.62a.75.75 0 0 1 0-1.4l4.2-1.62 1.62-4.2A.75.75 0 0 1 10 2Z" />
-              </svg>
-              Tanya AI
-            </Link>
-            <Link href="/scan" className={`${BTN_ACCENT} px-3.5 py-2 text-xs sm:text-sm`}>
-              <svg viewBox="0 0 20 20" fill="currentColor" className="size-4" aria-hidden="true">
-                <path d="M5.5 3A2.5 2.5 0 0 0 3 5.5v1a.75.75 0 0 0 1.5 0v-1a1 1 0 0 1 1-1h1a.75.75 0 0 0 0-1.5h-1Zm8 0a.75.75 0 0 0 0 1.5h1a1 1 0 0 1 1 1v1a.75.75 0 0 0 1.5 0v-1A2.5 2.5 0 0 0 14.5 3h-1ZM4.5 13.5a.75.75 0 0 0-1.5 0v1A2.5 2.5 0 0 0 5.5 17h1a.75.75 0 0 0 0-1.5h-1a1 1 0 0 1-1-1v-1Zm12.5 0a.75.75 0 0 0-1.5 0v1a1 1 0 0 1-1 1h-1a.75.75 0 0 0 0 1.5h1a2.5 2.5 0 0 0 2.5-2.5v-1ZM4.75 9.25a.75.75 0 0 0 0 1.5h10.5a.75.75 0 0 0 0-1.5H4.75Z" />
-              </svg>
-              Scan nota
-            </Link>
+          {/* Navigasi bulan Desktop */}
+          <nav className="hidden items-center gap-2 sm:flex">
+             <Link href={href(shiftMonth(ym, -1), tab)} className={`${BTN_SECONDARY} size-8 p-0 text-base`}>‹</Link>
+             <h2 className="min-w-28 text-center text-sm font-bold capitalize">{monthLabel(ym)}</h2>
+             {ym !== today.ym && (
+               <Link href={href(today.ym, tab)} className={BTN_SMALL}>Bulan ini</Link>
+             )}
+             <Link href={href(shiftMonth(ym, 1), tab)} className={`${BTN_SECONDARY} size-8 p-0 text-base`}>›</Link>
+          </nav>
+
+          <div className="flex items-center justify-between gap-2 border-t border-line/40 pt-2 sm:border-t-0 sm:pt-0">
+            <div className="flex items-center gap-2">
+              <Link href={`/chat?m=${ym}`} className={`${BTN_SECONDARY} px-2.5 py-1.5 text-xs sm:px-3 sm:py-2 sm:text-sm`}>
+                <svg viewBox="0 0 20 20" fill="currentColor" className="size-4 text-accent" aria-hidden="true">
+                  <path d="M10 2a.75.75 0 0 1 .7.48l1.62 4.2 4.2 1.62a.75.75 0 0 1 0 1.4l-4.2 1.62-1.62 4.2a.75.75 0 0 1-1.4 0l-1.62-4.2-4.2-1.62a.75.75 0 0 1 0-1.4l4.2-1.62 1.62-4.2A.75.75 0 0 1 10 2Z" />
+                </svg>
+                Tanya AI
+              </Link>
+              <Link href="/scan" className={`${BTN_ACCENT} px-3 py-1.5 text-xs sm:px-3.5 sm:py-2 sm:text-sm`}>
+                Scan nota
+              </Link>
+            </div>
             <form action={logout}>
-              <button type="submit" className={`${BTN_SECONDARY} px-3 py-2 text-xs text-ink/75 sm:text-sm`}>
-                Keluar
-              </button>
+              <button type="submit" className="text-xs font-semibold text-ink/45 hover:text-keluar sm:text-sm">Keluar</button>
             </form>
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-5xl space-y-5 px-4 pt-5 sm:px-6">
-        <nav className={`${CARD_CLASS} flex items-center justify-between p-2`}>
-          <Link
-            href={href(shiftMonth(ym, -1), tab)}
-            aria-label="Bulan sebelumnya"
-            className={`${BTN_SECONDARY} size-9 p-0 text-base`}
-          >
-            ‹
-          </Link>
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-sm font-bold capitalize sm:text-base">{monthLabel(ym)}</h2>
-            {ym !== today.ym && (
-              <Link href={href(today.ym, tab)} className={BTN_SMALL}>
-                Bulan ini
-              </Link>
-            )}
-          </div>
-          <Link
-            href={href(shiftMonth(ym, 1), tab)}
-            aria-label="Bulan berikutnya"
-            className={`${BTN_SECONDARY} size-9 p-0 text-base`}
-          >
-            ›
-          </Link>
-        </nav>
-
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Kolom Kiri: Saldo, Form Cepat, Anggaran */}
           <div className="space-y-5 lg:col-span-5">
@@ -309,6 +314,7 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
                   slices={incomeSlices}
                   total={income}
                   badge={`${incomeSlices.length} kategori`}
+                  isIncome
                 />
               </div>
             )}
