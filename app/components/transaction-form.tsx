@@ -71,7 +71,7 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
         <input type="hidden" name="returnMonth" value={defaultValues.returnMonth} />
       )}
 
-      <div className="col-span-2 grid grid-cols-2 gap-1.5 rounded-xl border border-line bg-paper p-1 text-center text-sm font-semibold">
+      <div className="col-span-2 grid grid-cols-2 gap-2 rounded-lg border border-line bg-paper/50 p-1 text-center text-sm font-bold">
         <label>
           <input
             type="radio"
@@ -80,8 +80,8 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
             defaultChecked={defaultValues.type === 'expense'}
             className="peer sr-only"
           />
-          <span className="block cursor-pointer rounded-lg py-2 text-ink/60 transition peer-checked:bg-keluar peer-checked:text-white peer-checked:shadow-xs peer-focus-visible:outline-2">
-            − Pengeluaran
+          <span className="block cursor-pointer rounded-md py-2 text-ink/40 transition peer-checked:bg-white peer-checked:text-rose-600 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ink/10">
+            − Keluar
           </span>
         </label>
         <label>
@@ -92,8 +92,8 @@ export default function TransactionForm({ mode, catNames, defaultValues, cancelH
             defaultChecked={defaultValues.type === 'income'}
             className="peer sr-only"
           />
-          <span className="block cursor-pointer rounded-lg py-2 text-ink/60 transition peer-checked:bg-masuk peer-checked:text-white peer-checked:shadow-xs peer-focus-visible:outline-2">
-            + Pemasukan
+          <span className="block cursor-pointer rounded-md py-2 text-ink/40 transition peer-checked:bg-white peer-checked:text-teal-600 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ink/10">
+            + Masuk
           </span>
         </label>
       </div>

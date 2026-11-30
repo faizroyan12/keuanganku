@@ -39,10 +39,11 @@ Proyek ini menggunakan pola SSR (Server-Side Rendering) yang ketat:
 - Gunakan `idrCompact(number)` untuk tampilan ringkas di grafik/donut (misal: Rp25rb, Rp1,2jt).
 
 ### 3. Konsistensi UI
-Gunakan konstanta styling dari `@/lib/format` untuk menjaga konsistensi:
-- `CARD_CLASS`: Kontainer putih dengan border dan shadow halus.
-- `FIELD_CLASS`: Styling standar untuk input, select, dan textarea.
-- `BTN_PRIMARY`, `BTN_ACCENT`, `BTN_SECONDARY`: Standar tombol aplikasi.
+Gunakan konstanta styling dari `@/lib/format` untuk menjaga desain fintech minimalis (Wise/Linear):
+- `CARD_CLASS`: Kontainer putih bersih, border tipis 1px, `rounded-xl`, tanpa shadow tebal.
+- `FIELD_CLASS`: Input `rounded-xl` dengan border netral dan fokus tajam.
+- `BTN_PRIMARY`: Tombol slate gelap (`bg-slate-900`), `rounded-xl`, tegas.
+- `NUMS`: Gunakan `tabular-nums` untuk semua tampilan angka nominal agar presisi secara tipografi.
 
 ### 4. Integrasi AI
 - Fungsi utilitas AI berada di `lib/gemini.ts`.
