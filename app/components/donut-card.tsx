@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import ColorPicker from '../color-picker'
-import { CARD_CLASS, idr, idrCompact } from '@/lib/format'
+import { CARD_CLASS, NUMS, idr, idrCompact } from '@/lib/format'
 
 export type DonutSlice = { id: number | null; name: string; color: string; total: number }
 
@@ -10,12 +10,11 @@ export default function DonutCard({
   title,
   slices,
   total,
-  badge,
 }: {
   title: string
   slices: DonutSlice[]
   total: number
-  badge: string
+  badge?: string
 }) {
   const [overrides, setOverrides] = useState<Record<number, string>>({})
   const [error, setError] = useState('')
@@ -55,54 +54,47 @@ export default function DonutCard({
 
   return (
     <section className={`${CARD_CLASS} p-5`}>
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h2 className="font-bold tracking-tight text-sm sm:text-base">{title}</h2>
-          <p className="mt-0.5 text-base font-extrabold text-ink/90">{idr(total)}</p>
-        </div>
-        <span className="shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-[10px] font-bold text-ink/50 uppercase tracking-tight">
-          {badge}
-        </span>
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="text-sm font-semibold text-ink">{title}</h2>
+        <p className={`text-sm font-semibold text-ink ${NUMS}`}>{idr(total)}</p>
       </div>
 
-      <div className="mt-6 flex flex-col items-center gap-6">
+      <div className="mt-5 flex flex-col items-center gap-5">
         <div
-          className="relative size-32 shrink-0 rounded-full transition-[background] duration-200 sm:size-36"
+          className="relative size-28 shrink-0 rounded-full transition-[background] duration-200 sm:size-32"
           style={{ background: `conic-gradient(${stops.join(', ')})` }}
         >
-          <div className="absolute inset-[18%] flex flex-col items-center justify-center overflow-hidden rounded-full bg-white px-2 text-center">
-            <span className="text-[9px] font-semibold uppercase tracking-wider text-ink/40">Total</span>
-            <span className="max-w-full truncate text-xs font-bold leading-tight text-ink">
+          <div className="absolute inset-[20%] flex flex-col items-center justify-center overflow-hidden rounded-full bg-white px-2 text-center">
+            <span className="text-[10px] font-medium text-ink/45">Total</span>
+            <span className={`max-w-full truncate text-xs font-semibold leading-tight text-ink ${NUMS}`}>
               {idrCompact(total)}
             </span>
           </div>
         </div>
 
-        <ul className="grid w-full grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+        <ul className="w-full space-y-2.5">
           {processed.map((s) => {
             const id = s.id
             return (
-              <li key={s.name} className="flex items-start gap-2.5 text-sm">
-                <div className="mt-1">
-                  {id ? (
-                    <ColorPicker
-                      id={id}
-                      color={s.color}
-                      onOptimistic={(color) => handleOptimistic(id, color)}
-                      onError={(message) => handleError(id, message)}
-                    />
-                  ) : (
-                    <span className="size-4 shrink-0 rounded-md bg-[#94a3b8]" />
-                  )}
-                </div>
+              <li key={s.name} className="flex items-center gap-2.5 text-sm">
+                {id ? (
+                  <ColorPicker
+                    id={id}
+                    color={s.color}
+                    onOptimistic={(color) => handleOptimistic(id, color)}
+                    onError={(message) => handleError(id, message)}
+                  />
+                ) : (
+                  <span className="size-4 shrink-0 rounded bg-[#94a3b8]" />
+                )}
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="truncate text-xs font-bold text-ink/80">{s.name}</p>
-                    <span className="text-[10px] font-black text-ink/40">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="truncate text-xs font-medium text-ink">{s.name}</p>
+                    <span className={`shrink-0 text-xs text-ink/55 ${NUMS}`}>
                       {Math.round((s.total / total) * 100)}%
                     </span>
                   </div>
-                  <p className="text-[11px] font-medium text-ink/50">{idr(s.total)}</p>
+                  <p className={`text-[11px] text-ink/50 ${NUMS}`}>{idr(s.total)}</p>
                 </div>
               </li>
             )

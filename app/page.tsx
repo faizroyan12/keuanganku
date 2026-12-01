@@ -9,9 +9,11 @@ import TransactionForm from './components/transaction-form'
 import BudgetSection, { type BudgetCategory } from './components/budget-section'
 import TransactionList, { type DashboardTx } from './components/transaction-list'
 import {
-  BTN_ACCENT,
+  BTN_PRIMARY,
   BTN_SECONDARY,
   BTN_SMALL,
+  CARD_CLASS,
+  NUMS,
   idr,
   isValidMonth,
   jakartaDateParts,
@@ -56,7 +58,6 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
   const flow = income + expense
   const pctIn = flow ? (income / flow) * 100 : 0
   const pctOut = flow ? (expense / flow) * 100 : 0
-  const savedPct = income > 0 ? Math.round((balance / income) * 100) : null
 
   const slices = (k: Kind) => {
     const map = new Map<string, DonutSlice>()
@@ -99,109 +100,87 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
 
   return (
     <div className="min-h-dvh pb-12">
-      {/* Header dengan navigasi bulan yang sejajar */}
       <header className="sticky top-0 z-20 border-b border-line bg-white">
         <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center justify-between gap-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-lg bg-ink text-white">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9Z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M16 12h5" />
-                </svg>
-              </span>
-              <div>
-                <h1 className="text-sm font-bold leading-tight tracking-tight sm:text-base">Keuanganku</h1>
-                <p className="hidden text-[10px] font-medium text-ink/50 min-[400px]:block">Kelola arus kas pribadi</p>
-              </div>
+            <Link href="/" className="text-base font-bold tracking-tight text-ink">
+              Keuanganku
             </Link>
-            
-            {/* Navigasi bulan Mobile */}
-            <nav className="flex items-center gap-1 sm:hidden">
-              <Link href={href(shiftMonth(ym, -1), tab)} className={`${BTN_SECONDARY} size-8 p-0 text-base`}>‹</Link>
-              <span className="min-w-20 text-center text-xs font-bold capitalize">{monthLabel(ym)}</span>
-              <Link href={href(shiftMonth(ym, 1), tab)} className={`${BTN_SECONDARY} size-8 p-0 text-base`}>›</Link>
+
+            <nav className="flex items-center gap-1 sm:hidden" aria-label="Pilih bulan">
+              <Link href={href(shiftMonth(ym, -1), tab)} aria-label="Bulan sebelumnya" className={`${BTN_SECONDARY} size-8 p-0 text-base`}>
+                ‹
+              </Link>
+              <span className="min-w-24 text-center text-xs font-semibold capitalize">{monthLabel(ym)}</span>
+              <Link href={href(shiftMonth(ym, 1), tab)} aria-label="Bulan berikutnya" className={`${BTN_SECONDARY} size-8 p-0 text-base`}>
+                ›
+              </Link>
             </nav>
           </div>
 
-          {/* Navigasi bulan Desktop */}
-          <nav className="hidden items-center gap-2 sm:flex">
-             <Link href={href(shiftMonth(ym, -1), tab)} className={`${BTN_SECONDARY} size-8 p-0 text-base`}>‹</Link>
-             <h2 className="min-w-28 text-center text-sm font-bold capitalize">{monthLabel(ym)}</h2>
-             {ym !== today.ym && (
-               <Link href={href(today.ym, tab)} className={BTN_SMALL}>Bulan ini</Link>
-             )}
-             <Link href={href(shiftMonth(ym, 1), tab)} className={`${BTN_SECONDARY} size-8 p-0 text-base`}>›</Link>
+          <nav className="hidden items-center gap-2 sm:flex" aria-label="Pilih bulan">
+            <Link href={href(shiftMonth(ym, -1), tab)} aria-label="Bulan sebelumnya" className={`${BTN_SECONDARY} size-8 p-0 text-base`}>
+              ‹
+            </Link>
+            <h2 className="min-w-32 text-center text-sm font-semibold capitalize">{monthLabel(ym)}</h2>
+            {ym !== today.ym && (
+              <Link href={href(today.ym, tab)} className={BTN_SMALL}>
+                Bulan ini
+              </Link>
+            )}
+            <Link href={href(shiftMonth(ym, 1), tab)} aria-label="Bulan berikutnya" className={`${BTN_SECONDARY} size-8 p-0 text-base`}>
+              ›
+            </Link>
           </nav>
 
-          <div className="flex items-center justify-between gap-2 border-t border-line/40 pt-2 sm:border-t-0 sm:pt-0">
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-2 border-t border-line/60 pt-2 sm:border-t-0 sm:pt-0">
+            <div className="flex items-center gap-1.5">
               <ThemeToggle />
-              <Link href="/laporan" aria-label="Laporan tahunan" className={`${BTN_SECONDARY} px-2.5 py-1.5 text-xs sm:px-3 sm:py-2 sm:text-sm`}>
-                <svg viewBox="0 0 20 20" fill="currentColor" className="size-4 text-slate-500" aria-hidden="true">
-                  <path d="M3 3a1 1 0 0 1 2 0v12h11a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1V3Z" />
-                  <path d="M7 12a1 1 0 0 0 2 0V7a1 1 0 1 0-2 0v5Zm4 0a1 1 0 0 0 2 0V4a1 1 0 1 0-2 0v8Z" />
-                </svg>
-                <span className="hidden min-[400px]:inline">Laporan</span>
+              <Link href="/laporan" className={`${BTN_SECONDARY} px-2.5 py-1.5 text-xs sm:px-3 sm:text-sm`}>
+                Laporan
               </Link>
-              <Link href={`/chat?m=${ym}`} className={`${BTN_SECONDARY} px-2.5 py-1.5 text-xs sm:px-3 sm:py-2 sm:text-sm`}>
-                <svg viewBox="0 0 20 20" fill="currentColor" className="size-4 text-accent" aria-hidden="true">
-                  <path d="M10 2a.75.75 0 0 1 .7.48l1.62 4.2 4.2 1.62a.75.75 0 0 1 0 1.4l-4.2 1.62-1.62 4.2a.75.75 0 0 1-1.4 0l-1.62-4.2-4.2-1.62a.75.75 0 0 1 0-1.4l4.2-1.62 1.62-4.2A.75.75 0 0 1 10 2Z" />
-                </svg>
+              <Link href={`/chat?m=${ym}`} className={`${BTN_SECONDARY} px-2.5 py-1.5 text-xs sm:px-3 sm:text-sm`}>
                 Tanya AI
               </Link>
-              <Link href="/scan" className={`${BTN_ACCENT} px-3 py-1.5 text-xs sm:px-3.5 sm:py-2 sm:text-sm`}>
+              <Link href="/scan" className={`${BTN_PRIMARY} px-3 py-1.5 text-xs sm:px-3.5 sm:text-sm`}>
                 Scan nota
               </Link>
             </div>
             <form action={logout}>
-              <button type="submit" className="text-xs font-semibold text-ink/45 hover:text-keluar sm:text-sm">Keluar</button>
+              <button type="submit" className={`${BTN_SECONDARY} px-2.5 py-1.5 text-xs text-ink/65 hover:text-keluar sm:text-sm`}>
+                Keluar
+              </button>
             </form>
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-5xl space-y-5 px-4 pt-5 sm:px-6">
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          {/* Kolom Kiri: Saldo, Form Cepat, Anggaran */}
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-5">
-            <section className="relative overflow-hidden rounded-lg bg-ink p-6 text-white">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium uppercase tracking-wider text-white/60">
-                    Sisa uang bulan ini
-                  </p>
-                  {savedPct !== null && (
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                        savedPct >= 0
-                          ? 'bg-emerald-400/20 text-emerald-200'
-                          : 'bg-rose-400/25 text-rose-200'
-                      }`}
-                    >
-                      {savedPct >= 0 ? `Tersisa ${savedPct}%` : `Defisit ${Math.abs(savedPct)}%`}
-                    </span>
-                  )}
+            <section className={`${CARD_CLASS} p-5`}>
+              <p className="text-xs font-medium text-ink/55">Saldo bersih</p>
+              <p
+                className={`mt-1 text-3xl font-bold tracking-tight ${NUMS} ${
+                  balance < 0 ? 'text-keluar' : 'text-ink'
+                }`}
+              >
+                {idr(balance)}
+              </p>
+
+              <div className="mt-4 flex h-1.5 overflow-hidden rounded-full bg-paper">
+                <div className="bg-masuk" style={{ width: `${pctIn}%` }} />
+                <div className="bg-keluar" style={{ width: `${pctOut}%` }} />
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 divide-x divide-line border-t border-line pt-4">
+                <div className="pr-3">
+                  <p className="text-xs text-ink/55">Pemasukan</p>
+                  <p className={`mt-0.5 text-sm font-semibold text-masuk sm:text-base ${NUMS}`}>{idr(income)}</p>
                 </div>
-
-                <p className={`mt-2 text-3xl font-bold tracking-tight sm:text-4xl ${balance < 0 ? 'text-rose-200' : 'text-white'}`}>
-                  {idr(balance)}
-                </p>
-
-                <div className="mt-5 flex h-1.5 overflow-hidden rounded-full bg-white/15">
-                  <div className="bg-emerald-400" style={{ width: `${pctIn}%` }} />
-                  <div className="bg-rose-400" style={{ width: `${pctOut}%` }} />
-                </div>
-
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  <div className="rounded-md bg-white/5 p-3">
-                    <div className="text-xs font-medium text-emerald-200">Pemasukan</div>
-                    <p className="mt-1 text-base font-semibold text-white">{idr(income)}</p>
-                  </div>
-                  <div className="rounded-md bg-white/5 p-3">
-                    <div className="text-xs font-medium text-rose-200">Pengeluaran</div>
-                    <p className="mt-1 text-base font-semibold text-white">{idr(expense)}</p>
-                  </div>
+                <div className="pl-3">
+                  <p className="text-xs text-ink/55">Pengeluaran</p>
+                  <p className={`mt-0.5 text-sm font-semibold text-keluar sm:text-base ${NUMS}`}>{idr(expense)}</p>
                 </div>
               </div>
             </section>
@@ -216,7 +195,6 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
             <BudgetSection budgets={budgets} spentMap={spentMap} />
           </div>
 
-          {/* Kolom Kanan: Grafik & Daftar Transaksi */}
           <div className="space-y-5 lg:col-span-7">
             {hasCharts && (
               <div className={`grid grid-cols-1 gap-4 ${expenseSlices.length > 0 && incomeSlices.length > 0 ? 'sm:grid-cols-2' : ''}`}>
@@ -245,7 +223,7 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
 
 export default function Home({ searchParams }: { searchParams: SP }) {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-5xl p-6 text-sm text-ink/60">Memuat dashboard…</p>}>
+    <Suspense fallback={<p className="mx-auto max-w-5xl p-6 text-sm text-ink/60">Memuat…</p>}>
       <Dashboard searchParams={searchParams} />
     </Suspense>
   )
