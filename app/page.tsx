@@ -212,6 +212,13 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
 
           <div className="flex items-center justify-between gap-2 border-t border-line/40 pt-2 sm:border-t-0 sm:pt-0">
             <div className="flex items-center gap-2">
+              <Link href="/laporan" className={`${BTN_SECONDARY} px-2.5 py-1.5 text-xs sm:px-3 sm:py-2 sm:text-sm`}>
+                <svg viewBox="0 0 20 20" fill="currentColor" className="size-4 text-slate-500" aria-hidden="true">
+                  <path d="M3 3a1 1 0 0 1 2 0v12h11a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1V3Z" />
+                  <path d="M7 12a1 1 0 0 0 2 0V7a1 1 0 1 0-2 0v5Zm4 0a1 1 0 0 0 2 0V4a1 1 0 1 0-2 0v8Z" />
+                </svg>
+                Laporan
+              </Link>
               <Link href={`/chat?m=${ym}`} className={`${BTN_SECONDARY} px-2.5 py-1.5 text-xs sm:px-3 sm:py-2 sm:text-sm`}>
                 <svg viewBox="0 0 20 20" fill="currentColor" className="size-4 text-accent" aria-hidden="true">
                   <path d="M10 2a.75.75 0 0 1 .7.48l1.62 4.2 4.2 1.62a.75.75 0 0 1 0 1.4l-4.2 1.62-1.62 4.2a.75.75 0 0 1-1.4 0l-1.62-4.2-4.2-1.62a.75.75 0 0 1 0-1.4l4.2-1.62 1.62-4.2A.75.75 0 0 1 10 2Z" />
