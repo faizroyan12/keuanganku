@@ -3,8 +3,8 @@ import Link from 'next/link'
 import { connection } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { logout } from './login/actions'
-import ColorPicker from './color-picker'
 import ThemeToggle from './components/theme-toggle'
+import DonutCard, { type DonutSlice } from './components/donut-card'
 import TransactionForm from './components/transaction-form'
 import BudgetSection, { type BudgetCategory } from './components/budget-section'
 import TransactionList, { type DashboardTx } from './components/transaction-list'
@@ -12,9 +12,7 @@ import {
   BTN_ACCENT,
   BTN_SECONDARY,
   BTN_SMALL,
-  CARD_CLASS,
   idr,
-  idrCompact,
   isValidMonth,
   jakartaDateParts,
   monthLabel,
@@ -23,84 +21,9 @@ import {
 } from '@/lib/format'
 
 type Kind = 'income' | 'expense'
-type Slice = { id: number | null; name: string; color: string; total: number }
 type SP = Promise<{ m?: string; t?: string }>
 
 const href = (month: string, tab: string) => `/?m=${month}&t=${tab}`
-
-function Donut({ title, slices, total, badge, isIncome }: { title: string; slices: Slice[]; total: number; badge: string; isIncome?: boolean }) {
-  if (!slices.length || total <= 0) return null
-
-  // Palette hijau/teal untuk pemasukan agar selaras dengan kartu saldo
-  const incomePalette = ['#0d9488', '#0f766e', '#14b8a6', '#2dd4bf', '#5eead4', '#99f6e4']
-  const processedSlices = isIncome 
-    ? slices.map((s, i) => ({ ...s, color: incomePalette[i % incomePalette.length] }))
-    : slices
-
-  const { stops } = processedSlices.reduce<{ acc: number; stops: string[] }>(
-    (state, s) => {
-      const from = state.acc
-      const to = from + (s.total / total) * 100
-      return {
-        acc: to,
-        stops: [...state.stops, `${s.color} ${from}% ${to}%`],
-      }
-    },
-    { acc: 0, stops: [] }
-  )
-
-  return (
-    <section className={`${CARD_CLASS} p-5`}>
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h2 className="font-bold tracking-tight text-sm sm:text-base">{title}</h2>
-          <p className="mt-0.5 text-base font-extrabold text-ink/90">{idr(total)}</p>
-        </div>
-        <span className="shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-[10px] font-bold text-ink/50 uppercase tracking-tight">
-          {badge}
-        </span>
-      </div>
-      
-      <div className="mt-6 flex flex-col items-center gap-6">
-        <div
-          className="relative size-32 shrink-0 rounded-full sm:size-36"
-          style={{ background: `conic-gradient(${stops.join(', ')})` }}
-        >
-          <div className="absolute inset-[18%] flex flex-col items-center justify-center overflow-hidden rounded-full bg-white px-2 text-center">
-            <span className="text-[9px] font-semibold uppercase tracking-wider text-ink/40">Total</span>
-            <span className="max-w-full truncate text-xs font-bold leading-tight text-ink">
-              {idrCompact(total)}
-            </span>
-          </div>
-        </div>
-        
-        {/* Legenda di bawah grafik dengan grid 1/2 kolom */}
-        <ul className="grid w-full grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-          {processedSlices.map((s) => (
-            <li key={s.name} className="flex items-start gap-2.5 text-sm">
-              <div className="mt-1">
-                {s.id ? (
-                  <ColorPicker id={s.id} color={s.color} />
-                ) : (
-                  <span className="size-4 shrink-0 rounded-md bg-[#94a3b8]" />
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                   <p className="truncate text-xs font-bold text-ink/80">{s.name}</p>
-                   <span className="text-[10px] font-black text-ink/40">
-                    {Math.round((s.total / total) * 100)}%
-                  </span>
-                </div>
-                <p className="text-[11px] font-medium text-ink/50">{idr(s.total)}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )
-}
 
 async function Dashboard({ searchParams }: { searchParams: SP }) {
   await connection()
@@ -136,7 +59,7 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
   const savedPct = income > 0 ? Math.round((balance / income) * 100) : null
 
   const slices = (k: Kind) => {
-    const map = new Map<string, Slice>()
+    const map = new Map<string, DonutSlice>()
     txs
       .filter((x) => x.type === k)
       .forEach((x) => {
@@ -297,18 +220,17 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
           <div className="space-y-5 lg:col-span-7">
             {hasCharts && (
               <div className={`grid grid-cols-1 gap-4 ${expenseSlices.length > 0 && incomeSlices.length > 0 ? 'sm:grid-cols-2' : ''}`}>
-                <Donut
+                <DonutCard
                   title="Pengeluaran"
                   slices={expenseSlices}
                   total={expense}
                   badge={`${expenseSlices.length} kategori`}
                 />
-                <Donut
+                <DonutCard
                   title="Pemasukan"
                   slices={incomeSlices}
                   total={income}
                   badge={`${incomeSlices.length} kategori`}
-                  isIncome
                 />
               </div>
             )}
