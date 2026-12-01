@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-ink: #0f1d1b;
   --color-paper: #f3f6f4;
@@ -8,6 +10,52 @@
   --color-masuk: #059669;
   --color-keluar: #e11d48;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --chart-grid: #e2e8f0;
+  --chart-axis: #94a3b8;
+  --chart-bar: #cbd5e1;
+  --chart-bar-active: #047857;
+  --chart-line-current: #059669;
+  --chart-tooltip-bg: #0f172a;
+  --chart-tooltip-fg: #ffffff;
+  --chart-tooltip-current: #6ee7b7;
+  --chart-tooltip-previous: #cbd5e1;
+}
+
+/* Invert the neutral scale for dark surfaces and text. */
+html.dark {
+  color-scheme: dark;
+
+  --color-paper: #0b1220;
+  --color-line: #1e293b;
+  --color-ink: #e5edf5;
+  --color-accent: #2dd4bf;
+  --color-masuk: #34d399;
+  --color-keluar: #fb7185;
+
+  --color-slate-50: #0f172a;
+  --color-slate-100: #1e293b;
+  --color-slate-200: #334155;
+  --color-slate-300: #475569;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #cbd5e1;
+  --color-slate-700: #e2e8f0;
+  --color-slate-800: #f1f5f9;
+  --color-slate-900: #f8fafc;
+
+  --chart-grid: #1e293b;
+  --chart-axis: #94a3b8;
+  --chart-bar: #475569;
+  --chart-bar-active: #34d399;
+  --chart-line-current: #34d399;
+  --chart-tooltip-bg: #e2e8f0;
+  --chart-tooltip-fg: #0b1220;
+  --chart-tooltip-current: #0f766e;
+  --chart-tooltip-previous: #475569;
 }
 
 body {
@@ -24,4 +72,59 @@ a {
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+/* Card surfaces */
+.dark .bg-white {
+  background-color: #0f172a;
+}
+
+/* Ink is inverted for text, so keep solid ink surfaces elevated and dark. */
+.dark .bg-ink {
+  background-color: #1e293b;
+}
+.dark .hover\:bg-ink\/90:hover {
+  background-color: #334155;
+}
+.dark .bg-ink\/10 {
+  background-color: rgb(148 163 184 / 0.12);
+}
+
+/* Accent is light for text/icons, so keep solid accent buttons readable. */
+.dark .bg-accent {
+  background-color: #0f766e;
+}
+.dark .hover\:bg-accent\/90:hover {
+  background-color: #115e59;
+}
+
+/* Selected segmented control in the transaction form. */
+.dark .peer-checked\:bg-white:is(:where(.peer):checked ~ *) {
+  background-color: #1e293b;
+}
+.dark .peer-checked\:text-rose-600:is(:where(.peer):checked ~ *) {
+  color: #fb7185;
+}
+.dark .peer-checked\:text-accent:is(:where(.peer):checked ~ *) {
+  color: #5eead4;
+}
+
+/* Soft status chips */
+.dark .bg-emerald-50 {
+  background-color: rgb(16 185 129 / 0.14);
+}
+.dark .text-emerald-700 {
+  color: #6ee7b7;
+}
+.dark .bg-rose-50 {
+  background-color: rgb(244 63 94 / 0.14);
+}
+.dark .bg-rose-100 {
+  background-color: rgb(244 63 94 / 0.2);
+}
+.dark .text-rose-600 {
+  color: #fda4af;
+}
+.dark .hover\:bg-rose-100:hover {
+  background-color: rgb(244 63 94 / 0.26);
 }

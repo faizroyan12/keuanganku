@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { BTN_SECONDARY, jakartaDateParts } from '@/lib/format'
+import ThemeToggle from '../components/theme-toggle'
 import ScanForm from './scan-form'
 
 export const maxDuration = 60
@@ -31,9 +32,12 @@ export default function ScanPage() {
               <p className="text-[11px] text-ink/55">Ekstrak total &amp; rincian belanja otomatis</p>
             </div>
           </div>
-          <Link href="/" className={`${BTN_SECONDARY} px-3 py-1.5 text-xs sm:text-sm`}>
-            ← Kembali
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link href="/" className={`${BTN_SECONDARY} px-3 py-1.5 text-xs sm:text-sm`}>
+              ← Kembali
+            </Link>
+          </div>
         </div>
       </header>
 

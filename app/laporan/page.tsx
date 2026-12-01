@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { connection } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import AnnualCharts, { type CategoryPoint, type MonthlyPoint } from './annual-charts'
+import ThemeToggle from '../components/theme-toggle'
 import { BTN_SECONDARY, CARD_CLASS, NUMS, idr, jakartaDateParts } from '@/lib/format'
 
 type SP = Promise<{ y?: string }>
@@ -130,21 +131,24 @@ async function Report({ searchParams }: { searchParams: SP }) {
             </div>
           </div>
 
-          <nav className="flex shrink-0 items-center gap-1" aria-label="Pilih tahun">
-            <Link href={`/laporan?y=${year - 1}`} className={`${BTN_SECONDARY} size-8 p-0 text-base`} aria-label="Tahun sebelumnya">
-              ←
-            </Link>
-            <span className={`min-w-12 text-center text-sm font-bold text-slate-900 ${NUMS}`}>{year}</span>
-            {canGoNext ? (
-              <Link href={`/laporan?y=${year + 1}`} className={`${BTN_SECONDARY} size-8 p-0 text-base`} aria-label="Tahun berikutnya">
-                →
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
+            <nav className="flex items-center gap-1" aria-label="Pilih tahun">
+              <Link href={`/laporan?y=${year - 1}`} className={`${BTN_SECONDARY} size-8 p-0 text-base`} aria-label="Tahun sebelumnya">
+                ←
               </Link>
-            ) : (
-              <span className={`${BTN_SECONDARY} size-8 cursor-not-allowed p-0 text-base opacity-40`} aria-disabled="true">
-                →
-              </span>
-            )}
-          </nav>
+              <span className={`min-w-12 text-center text-sm font-bold text-slate-900 ${NUMS}`}>{year}</span>
+              {canGoNext ? (
+                <Link href={`/laporan?y=${year + 1}`} className={`${BTN_SECONDARY} size-8 p-0 text-base`} aria-label="Tahun berikutnya">
+                  →
+                </Link>
+              ) : (
+                <span className={`${BTN_SECONDARY} size-8 cursor-not-allowed p-0 text-base opacity-40`} aria-disabled="true">
+                  →
+                </span>
+              )}
+            </nav>
+          </div>
         </div>
       </header>
 

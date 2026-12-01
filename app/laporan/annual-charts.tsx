@@ -19,12 +19,12 @@ const CHART_H = 300
 const PAD = { top: 26, right: 16, bottom: 34, left: 56 }
 const PLOT_W = CHART_W - PAD.left - PAD.right
 const PLOT_H = CHART_H - PAD.top - PAD.bottom
-const EMERALD = '#047857'
-const EMERALD_SOFT = '#059669'
-const SLATE_300 = '#cbd5e1'
-const SLATE_400 = '#94a3b8'
-const SLATE_500 = '#64748b'
-const GRID = '#e2e8f0'
+const EMERALD = 'var(--chart-bar-active)'
+const EMERALD_SOFT = 'var(--chart-line-current)'
+const SLATE_300 = 'var(--chart-bar)'
+const SLATE_400 = 'var(--chart-axis)'
+const SLATE_500 = 'var(--chart-axis)'
+const GRID = 'var(--chart-grid)'
 
 function niceCeil(value: number) {
   if (!Number.isFinite(value) || value <= 0) return 1
@@ -44,8 +44,8 @@ function BarTooltip({ x, y, label }: { x: number; y: number; label: string }) {
   const top = y - 36 < 4 ? y + 10 : y - 36
   return (
     <g pointerEvents="none">
-      <rect x={left} y={top} width={w} height={26} rx={6} fill="#0f172a" />
-      <text x={left + w / 2} y={top + 17} textAnchor="middle" fontSize="12" fontWeight={600} fill="#ffffff">
+      <rect x={left} y={top} width={w} height={26} rx={6} fill="var(--chart-tooltip-bg)" />
+      <text x={left + w / 2} y={top + 17} textAnchor="middle" fontSize="12" fontWeight={600} fill="var(--chart-tooltip-fg)">
         {label}
       </text>
     </g>
@@ -178,11 +178,11 @@ function LineTooltip({
   const left = Math.min(Math.max(x - w / 2, 4), CHART_W - w - 4)
   return (
     <g pointerEvents="none">
-      <rect x={left} y={PAD.top + 2} width={w} height={h} rx={6} fill="#0f172a" />
-      <text x={left + 10} y={PAD.top + 18} fontSize={10} fontWeight={600} fill="#6ee7b7">
+      <rect x={left} y={PAD.top + 2} width={w} height={h} rx={6} fill="var(--chart-tooltip-bg)" />
+      <text x={left + 10} y={PAD.top + 18} fontSize={10} fontWeight={600} fill="var(--chart-tooltip-current)">
         {year}: {idr(current)}
       </text>
-      <text x={left + 10} y={PAD.top + 33} fontSize={10} fontWeight={500} fill="#cbd5e1">
+      <text x={left + 10} y={PAD.top + 33} fontSize={10} fontWeight={500} fill="var(--chart-tooltip-previous)">
         {year - 1}: {idr(previous)}
       </text>
     </g>

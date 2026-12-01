@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import ThemeToggle from '../components/theme-toggle'
 import { BTN_ACCENT, BTN_SECONDARY, CARD_CLASS, FIELD_CLASS, monthLabel } from '@/lib/format'
 
 type Message = {
@@ -76,7 +77,7 @@ export default function ChatClient({ activeMonth }: { activeMonth: string }) {
   return (
     <div className="flex h-dvh flex-col">
       <header className="border-b border-line bg-white">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-4 py-3">
+        <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 px-4 py-3">
           <div className="flex items-center gap-2.5">
             <span className="grid size-9 place-items-center rounded-lg bg-ink text-white">
               <svg viewBox="0 0 20 20" fill="currentColor" className="size-4" aria-hidden="true">
@@ -89,6 +90,7 @@ export default function ChatClient({ activeMonth }: { activeMonth: string }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             {messages.length > 1 && (
               <button
                 type="button"

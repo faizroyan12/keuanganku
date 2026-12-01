@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { BTN_SECONDARY, isValidMonth } from '@/lib/format'
+import ThemeToggle from '../../components/theme-toggle'
 import TransactionForm from '../../components/transaction-form'
 
 type Params = Promise<{ id: string }>
@@ -36,9 +37,12 @@ async function EditForm({ params, searchParams }: { params: Params; searchParams
             <h1 className="text-base font-bold leading-tight">Ubah transaksi</h1>
             <p className="text-[11px] text-ink/55">Perbarui detail transaksi yang tersimpan</p>
           </div>
-          <Link href={backHref} className={`${BTN_SECONDARY} px-3 py-1.5 text-xs sm:text-sm`}>
-            ← Kembali
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link href={backHref} className={`${BTN_SECONDARY} px-3 py-1.5 text-xs sm:text-sm`}>
+              ← Kembali
+            </Link>
+          </div>
         </div>
       </header>
 

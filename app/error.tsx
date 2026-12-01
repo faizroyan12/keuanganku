@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { BTN_PRIMARY, CARD_CLASS } from '@/lib/format'
+import ThemeToggle from './components/theme-toggle'
 
 export default function Error({
   error,
@@ -15,7 +16,10 @@ export default function Error({
   }, [error])
 
   return (
-    <div className="grid min-h-dvh place-items-center p-6">
+    <div className="relative grid min-h-dvh place-items-center p-6">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
       <div className={`${CARD_CLASS} max-w-sm p-8 text-center`}>
         <div className="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-keluar/10 text-keluar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="size-6">

@@ -4,6 +4,7 @@ import { connection } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { logout } from './login/actions'
 import ColorPicker from './color-picker'
+import ThemeToggle from './components/theme-toggle'
 import TransactionForm from './components/transaction-form'
 import BudgetSection, { type BudgetCategory } from './components/budget-section'
 import TransactionList, { type DashboardTx } from './components/transaction-list'
@@ -212,12 +213,13 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
 
           <div className="flex items-center justify-between gap-2 border-t border-line/40 pt-2 sm:border-t-0 sm:pt-0">
             <div className="flex items-center gap-2">
-              <Link href="/laporan" className={`${BTN_SECONDARY} px-2.5 py-1.5 text-xs sm:px-3 sm:py-2 sm:text-sm`}>
+              <ThemeToggle />
+              <Link href="/laporan" aria-label="Laporan tahunan" className={`${BTN_SECONDARY} px-2.5 py-1.5 text-xs sm:px-3 sm:py-2 sm:text-sm`}>
                 <svg viewBox="0 0 20 20" fill="currentColor" className="size-4 text-slate-500" aria-hidden="true">
                   <path d="M3 3a1 1 0 0 1 2 0v12h11a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1V3Z" />
                   <path d="M7 12a1 1 0 0 0 2 0V7a1 1 0 1 0-2 0v5Zm4 0a1 1 0 0 0 2 0V4a1 1 0 1 0-2 0v8Z" />
                 </svg>
-                Laporan
+                <span className="hidden min-[400px]:inline">Laporan</span>
               </Link>
               <Link href={`/chat?m=${ym}`} className={`${BTN_SECONDARY} px-2.5 py-1.5 text-xs sm:px-3 sm:py-2 sm:text-sm`}>
                 <svg viewBox="0 0 20 20" fill="currentColor" className="size-4 text-accent" aria-hidden="true">

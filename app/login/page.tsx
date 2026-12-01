@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { login, signup } from './actions'
+import ThemeToggle from '../components/theme-toggle'
 import { BTN_PRIMARY, BTN_SECONDARY, CARD_CLASS, FIELD_CLASS } from '@/lib/format'
 
 type SP = Promise<{ error?: string; message?: string }>
@@ -20,7 +21,10 @@ async function Messages({ searchParams }: { searchParams: SP }) {
 
 export default function LoginPage({ searchParams }: { searchParams: SP }) {
   return (
-    <main className="flex min-h-dvh items-center justify-center px-4 py-12">
+    <main className="relative flex min-h-dvh items-center justify-center px-4 py-12">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
       <div className={`${CARD_CLASS} w-full max-w-md overflow-hidden`}>
         <div className="bg-ink px-6 py-7 text-white">
           <div className="flex items-center gap-3">
